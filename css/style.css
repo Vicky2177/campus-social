@@ -607,3 +607,8 @@ a.repost-card:hover { box-shadow: 3px 3px var(--green); }
 .comment-tools button, .reply-target button { background: transparent; color: var(--ink-3); border: 0; cursor: pointer; padding: 4px 0; font-size: 13px; }
 .comment-tools button:hover, .comment-tools [aria-pressed=true], .reply-target button { color: var(--rose); }
 .reply-target { margin-top: 12px; font-size: 14px; overflow-wrap: anywhere; }
+.thread-group { margin: -6px 0 14px; }
+.thread-group summary { margin-left: clamp(12px, 5vw, 46px); width: fit-content; padding: 6px 0; font-size: 13px; font-weight: 700; color: var(--ink-3); cursor: pointer; }
+.thread-group summary:hover { color: var(--ink); }
+.thread-group:not([open]) summary span:last-child,
+.thread-group[open] summary span:first-child { display: none; }

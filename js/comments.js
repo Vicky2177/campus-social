@@ -36,7 +36,7 @@
     var replyTo = null;
     var byId = new Map();
 
-    function render() {
+    function render(openThread) {
       var post = CW.getPost(postId);
       if (!post || !CW.canSee(post, CW.currentUser())) {
         area.textContent = '动态已删除或不可见';
@@ -50,13 +50,21 @@
         if (!threads.has(key)) threads.set(key, []);
         if (item.threadId) threads.get(key).push(item);
       });
+      var expanded = new Set();
+      list.querySelectorAll('details[open]').forEach(function (thread) {
+        expanded.add(thread.dataset.thread);
+      });
+      if (openThread) expanded.add(openThread);
       var html = '';
       threads.forEach(function (replies, key) {
         html += byId.has(key) ? row(byId.get(key), byId, me) : '<small>该评论已删除</small>';
         if (replies.length) {
-          html += '<div class="thread-replies">' + replies.map(function (item) {
-            return row(item, byId, me);
-          }).join('') + '</div>';
+          html += '<details class="thread-group" data-thread="' + esc(key) + '"' +
+            (expanded.has(key) ? ' open' : '') + '><summary>' +
+            '<span>展开 ' + replies.length + ' 条回复</span><span>收起回复</span></summary>' +
+            '<div class="thread-replies">' + replies.map(function (item) {
+              return row(item, byId, me);
+            }).join('') + '</div></details>';
         }
       });
       list.innerHTML = html || '<p>还没有评论，来抢沙发吧～</p>';
@@ -68,12 +76,12 @@
       input.placeholder = '写下你的评论…';
     }
 
-    function changed(success) {
+    function changed(success, openThread) {
       if (!success) {
         CW.toast('操作失败，请刷新页面或检查存储空间', 'warn');
         return;
       }
-      render();
+      render(openThread);
       updateCount(byId.size);
     }
 
@@ -108,7 +116,7 @@
         input.value = '';
         cancel();
       }
-      changed(comment);
+      changed(comment, comment && comment.threadId);
     };
     var picker = form.querySelector('.emoji-pick');
     ['😀','😂','🥰','😍','👍','🎉','❤️','🔥','🙏','💪','🌸','✨'].forEach(function (emoji) {
