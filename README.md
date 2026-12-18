@@ -8,8 +8,10 @@
 
 ## 快速开始
 
-**方式一：在线访问**（仓库开启 GitHub Pages 后）
-打开仓库 Settings → Pages，或直接访问本仓库的 Pages 地址。
+**方式一：在线访问（推荐发给组员）**
+👉 https://vicky2177.github.io/campus-social/
+
+由仓库的 GitHub Pages 自动部署，推送到 `main` 分支后约 1 分钟生效。
 
 **方式二：本地打开**
 直接用浏览器打开 `index.html` 即可；若浏览器对 `file://` 有限制，可在项目目录起一个本地服务：
