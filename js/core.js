@@ -441,6 +441,13 @@
     else arr.sort(function (a, b) { return b.followers.length - a.followers.length; });
     return arr.slice(0, n || 4);
   }
+  function topicUrl(tag) {
+    return 'index.html?topic=' + encodeURIComponent(tag) + '#feedList';
+  }
+  function postTopics(post) {
+    var inline = (post.content.match(/#[^\s#]+/g) || []).map(function (tag) { return tag.slice(1); });
+    return Array.from(new Set(post.topics.concat(inline)));
+  }
   function search(keyword) {
     var kw = keyword.trim().toLowerCase(); if (!kw) return { users: [], posts: [] };
     var users = getUsers().filter(function (u) { return (u.nickname + u.studentId + u.bio + u.tags.join('')).toLowerCase().indexOf(kw) >= 0 && u.status === 'active'; });
@@ -547,7 +554,7 @@
     createUser: createUser, updateUser: updateUser, setStatus: setStatus, resetProfile: resetProfile, touchUser: touchUser,
     getPosts: getPosts, getPost: getPost, createPost: createPost, deletePost: deletePost, updatePost: updatePost,
     visiblePosts: visiblePosts, canSee: canSee, postsByUser: postsByUser, hotPosts: hotPosts, feedFor: feedFor,
-    recommendUsers: recommendUsers, search: search,
+    recommendUsers: recommendUsers, search: search, topicUrl: topicUrl, postTopics: postTopics,
     toggleLike: toggleLike, toggleCollect: toggleCollect, repost: repost, repostSource: repostSource, addComment: addComment, toggleCommentLike: toggleCommentLike, deleteComment: deleteComment,
     MOODS: MOODS, getMoods: getMoods, myMood: myMood, setMood: setMood,
     isFollowing: isFollowing, toggleFollow: toggleFollow,

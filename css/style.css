@@ -640,3 +640,9 @@ a.repost-card:hover { box-shadow: 3px 3px var(--green); }
   .photo-tools button { padding: 5px 3px; font-size: 12px; }
   .post-head { flex-wrap: wrap; }
 }
+
+.post-controls { display: flex; align-items: center; margin-left: auto; gap: 8px; white-space: nowrap; }
+.topic:hover, .topic-filter a:hover { text-decoration: underline; }
+#feedList { scroll-margin-top: 100px; }
+.topic-filter { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin: 14px 0; overflow-wrap: anywhere; }
+.topic-filter a { flex: none; color: var(--rose); font-weight: 700; }

@@ -50,7 +50,7 @@
     var liked = me && p.likes.indexOf(me.id) >= 0;
     var collected = me && p.collects.indexOf(me.id) >= 0;
     var vis = p.visibility === 'public' ? '公开' : (p.visibility === 'friends' ? '仅好友' : '仅自己');
-    var txt = esc(p.content).replace(/#([^\s#]+)/g, '<span class="topic">#$1</span>');
+    var txt = CW.postText(p.content);
     var imgs = CW.imageGrid(p.images);
     /* 心情回应分布 */
     var moods = CW.getMoods(p), myMood = CW.myMood(p, me ? me.id : '');
@@ -77,19 +77,26 @@
       '<div class="post-head">' + CW.avatarHTML(author, 46) +
         '<div><a href="user.html?id=' + p.authorId + '" class="post-author">' + esc(author ? author.nickname : '已注销') + '</a>' +
         '<div class="post-meta">学号 ' + esc(author ? author.studentId : '-') + ' · <span class="post-visibility">' + vis + '</span></div></div>' +
-        '<span class="post-time">' + CW.fmtTime(p.time) + '</span>' + CW.postMenu(p) +
+        '<div class="post-controls"><span class="post-time">' + CW.fmtTime(p.time) + '</span>' + CW.postMenu(p) + '</div>' +
       '</div>' +
       CW.postInfo(p) + '<div class="post-text">' + txt + '</div>' + CW.quoteHTML(p) + imgs + moodBar + actions +
       '<div class="comment-area"></div>' +
       '</article>';
   }
 
+  var topic = new URLSearchParams(location.search).get('topic');
   function renderFeed() {
     var mode = CW.qs('#feed-mode').value;
     var posts = mode === 'following' ? CW.feedFor(me) : CW.visiblePosts(me);
     var host = CW.qs('#feedList');
-    host.innerHTML = posts.length ? posts.map(postCard).join('')
-      : '<div class="card empty"><div>🌱</div><p>这里还没有动态，去发布第一条吧！</p></div>';
+    var heading = '';
+    if (topic) {
+      posts = posts.filter(function (post) { return CW.postTopics(post).includes(topic); });
+      heading = '<div class="topic-filter"><strong>#' + esc(topic) + ' · ' + posts.length +
+        ' 条动态</strong><a href="index.html#feedList">清除筛选 ×</a></div>';
+    }
+    host.innerHTML = heading + (posts.length ? posts.map(postCard).join('')
+      : '<div class="card empty"><div>🌱</div><p>这里还没有动态，去发布第一条吧！</p></div>');
     CW.qsa('.feed-tabs button').forEach(function (b) { b.classList.toggle('active', b.dataset.mode === mode); });
   }
   renderFeed();
@@ -205,11 +212,11 @@
         '<div style="flex:1"><div class="hot-title"><a href="user.html?id=' + u.id + '">' + esc(u.nickname) + '</a></div><div class="hot-num">' + esc(u.bio.slice(0, 18)) + (u.bio.length > 18 ? '…' : '') + '</div></div>' +
         '<button class="btn btn-sm ' + (me && CW.isFollowing(me.id, u.id) ? 'btn-ghost' : 'btn-primary') + '" data-follow="' + u.id + '">' + (me && CW.isFollowing(me.id, u.id) ? '已关注' : '+关注') + '</button></div>';
     }).join('');
-    var topics = {};
-    CW.visiblePosts(me).forEach(function (p) { p.topics.forEach(function (t) { topics[t] = (topics[t] || 0) + 1; }); });
+    var topics = Object.create(null);
+    CW.visiblePosts(me).forEach(function (p) { CW.postTopics(p).forEach(function (t) { topics[t] = (topics[t] || 0) + 1; }); });
     var arr = Object.keys(topics).sort(function (a, b) { return topics[b] - topics[a]; }).slice(0, 6);
     CW.qs('#topicList').innerHTML = arr.map(function (t) {
-      return '<span class="tag-chip" style="margin:0 6px 8px 0;display:inline-block">#' + esc(t) + ' <small>(' + topics[t] + ')</small></span>';
+      return '<a href="' + CW.topicUrl(t) + '" class="tag-chip" style="margin:0 6px 8px 0;display:inline-block">#' + esc(t) + ' <small>(' + topics[t] + ')</small></a>';
     }).join('');
 
     renderBlindBox();

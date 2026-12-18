@@ -1,5 +1,11 @@
 (function (CW) {
   'use strict';
+  CW.postText = function (content) {
+    return content.split(/(#[^\s#]+)/g).map(function (part, index) {
+      return index % 2 ? '<a class="topic" href="' + CW.topicUrl(part.slice(1)) + '">' + CW.esc(part) + '</a>' : CW.esc(part);
+    }).join('');
+  };
+
   CW.postInfo = function (post) {
     var labels = [];
     if (post.authorMood) labels.push(CW.esc(post.authorMood));

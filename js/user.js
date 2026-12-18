@@ -51,7 +51,7 @@
   var posts = CW.postsByUser(target.id, me);
   CW.qs('#userPosts').innerHTML = posts.length ? posts.map(function (p) {
     var liked = me && p.likes.indexOf(me.id) >= 0;
-    var txt = esc(p.content).replace(/#([^\s#]+)/g, '<span class="topic">#$1</span>');
+    var txt = CW.postText(p.content);
     return '<article class="post-card">' +
       '<div class="post-head">' + CW.avatarHTML(target, 44) + '<div><span class="post-author">' + esc(target.nickname) + '</span><div class="post-meta">' + CW.fmtTime(p.time) + ' · ' + (p.visibility === 'public' ? '公开' : p.visibility === 'friends' ? '仅好友' : '仅自己') + '</div></div></div>' +
       CW.postInfo(p) + '<div class="post-text">' + txt + '</div>' + CW.quoteHTML(p) +

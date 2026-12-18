@@ -113,7 +113,7 @@
     CW.qs('#myPosts').innerHTML = posts.length ? posts.map(function (p) {
       var author = CW.getUser(p.authorId) || { nickname: '未知用户' };
       var href = p.authorId === me.id ? 'profile.html' : 'user.html?id=' + encodeURIComponent(p.authorId);
-      var txt = esc(p.content).replace(/#([^\s#]+)/g, '<span class="topic">#$1</span>');
+      var txt = CW.postText(p.content);
       return '<article class="post-card" data-id="' + p.id + '">' +
         '<div class="post-head">' + CW.avatarHTML(author, 42) + '<div><a href="' + href + '" class="post-author">' + esc(author.nickname) + '</a><div class="post-meta">' + CW.fmtFull(p.time) + ' · ' + (p.visibility === 'public' ? '公开' : p.visibility === 'friends' ? '仅好友' : '仅自己') + '</div></div>' +
         (saved ? '<button class="btn btn-ghost btn-sm" style="margin-left:auto" data-remove="' + p.id + '">取消收藏</button>' :
