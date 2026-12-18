@@ -598,3 +598,17 @@ a.repost-card:hover { box-shadow: 3px 3px var(--green); }
 .repost-images { display: flex; gap: 8px; margin-top: 10px; }
 .repost-images > * { width: 30%; height: 90px; object-fit: cover; border-radius: 12px; overflow: hidden; }
 .repost-images .cover span { font-size: 42px; }
+
+.comment-area:empty { display: none; }
+.thread-list .comment-body, .thread-editor input { min-width: 0; overflow-wrap: anywhere; }
+.thread-replies { margin-left: clamp(12px, 5vw, 46px); border-left: 2px solid var(--line); padding-left: 10px; }
+.thread-replies .comment { margin: 0; border: none; padding: 5px 0; }
+.comment-tools { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; }
+.comment-tools button, .reply-target button { background: transparent; color: var(--ink-3); border: 0; cursor: pointer; padding: 4px 0; font-size: 13px; }
+.comment-tools button:hover, .comment-tools [aria-pressed=true], .reply-target button { color: var(--rose); }
+.reply-target { margin-top: 12px; font-size: 14px; overflow-wrap: anywhere; }
+.thread-group { margin: -6px 0 14px; }
+.thread-group summary { margin-left: clamp(12px, 5vw, 46px); width: fit-content; padding: 6px 0; font-size: 13px; font-weight: 700; color: var(--ink-3); cursor: pointer; }
+.thread-group summary:hover { color: var(--ink); }
+.thread-group:not([open]) summary span:last-child,
+.thread-group[open] summary span:first-child { display: none; }

@@ -131,23 +131,12 @@
     }
 
     if (act === 'comment') {
-      if (!CW.requireLogin()) return;
       var area = CW.qs('.comment-area', card);
-      if (area.innerHTML) { area.innerHTML = ''; return; }
-      var p = CW.getPost(id);
-      area.innerHTML = '<div class="comment-form"><input placeholder="写下你的评论…" maxlength="200"><button class="btn btn-rose btn-sm" data-send>发送</button></div>' +
-        (p.comments.length ? '<div>' + p.comments.map(function (c) {
-          var cu = CW.getUser(c.authorId);
-          return '<div class="comment">' + CW.avatarHTML(cu, 32) + '<div class="comment-body"><span class="comment-author">' + esc(cu ? cu.nickname : '同学') + '</span><span class="comment-time">' + CW.fmtTime(c.time) + '</span><div class="comment-text">' + esc(c.content) + '</div></div></div>';
-        }).join('') + '</div>' : '');
-      var input = CW.qs('input', area);
-      input.focus();
-      CW.qs('[data-send]', area).onclick = function () {
-        if (!input.value.trim()) return CW.toast('评论不能为空', 'warn');
-        CW.addComment(id, me.id, input.value.trim());
-        CW.toast('评论成功 💬'); renderFeed();
-      };
-      input.onkeydown = function (ev) { if (ev.key === 'Enter') CW.qs('[data-send]', area).click(); };
+      if (area.firstChild) { area.replaceChildren(); return; }
+      CW.mountComments(area, id, me, function (count) {
+        btn.textContent = '💬 评论 ' + count;
+        renderSide();
+      });
       return;
     }
     if (!CW.requireLogin()) return;
