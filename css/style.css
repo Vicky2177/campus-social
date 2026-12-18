@@ -612,3 +612,47 @@ a.repost-card:hover { box-shadow: 3px 3px var(--green); }
 .thread-group summary:hover { color: var(--ink); }
 .thread-group:not([open]) summary span:last-child,
 .thread-group[open] summary span:first-child { display: none; }
+
+/* 作者操作与照片预览 */
+.post-menu { margin-left: auto; position: relative; flex: none; }
+.post-menu summary { list-style: none; cursor: pointer; letter-spacing: 2px; padding: 8px; }
+.post-menu > div { position: absolute; right: 0; z-index: 5; min-width: 126px; border: 2px solid; border-radius: 16px; background: var(--card); box-shadow: 3px 3px var(--ink); padding: 6px; }
+.post-menu a, .post-menu button { display: block; border: none; color: inherit; font: inherit; text-align: left; background: none; width: 100%; cursor: pointer; padding: 9px 12px; border-radius: 10px; }
+.post-menu [data-delete-post] { color: var(--rose); }
+.post-menu a:hover, .post-menu button:hover { background: var(--paper); }
+.edit-info { margin-top: 10px; }
+.zoom-photo { display: block; background: none; padding: 0; border: none; width: 100%; cursor: zoom-in; }
+.post-images > * { min-width: 0; }
+.post-images.three .cover { height: auto; aspect-ratio: 1; }
+.post-images.three .cover span { font-size: clamp(28px, 7vw, 68px); }
+.photo-dialog { width: min(94vw, 960px); background: #151515; margin: auto; border: none; border-radius: 18px; padding: 10px; color: white; }
+.photo-dialog::backdrop { background: #000c; }
+.photo-dialog .cover { height: 72vh; aspect-ratio: auto; }
+.photo-dialog .cover-photo { object-fit: contain; }
+.photo-dialog footer { display: flex; align-items: center; justify-content: center; gap: 10px; padding-top: 10px; }
+.photo-dialog button, .photo-tools button { cursor: pointer; padding: 6px 9px; border: 0; border-radius: 12px; background: white; color: #222; }
+.photo-tools { display: flex; gap: 4px; justify-content: center; position: absolute; bottom: 5px; width: 100%; }
+.photo-tools button { box-shadow: 0 1px 4px #0005; }
+.repost-images { flex-wrap: wrap; }
+
+@media (max-width: 480px) {
+  .photo-tools { gap: 2px; }
+  .photo-tools button { padding: 5px 3px; font-size: 12px; }
+  .post-head { flex-wrap: wrap; }
+}
+
+.post-controls { display: flex; align-items: center; margin-left: auto; gap: 8px; white-space: nowrap; }
+.topic:hover, .topic-filter a:hover { text-decoration: underline; }
+#feedList { scroll-margin-top: 100px; }
+.topic-filter { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin: 14px 0; overflow-wrap: anywhere; }
+.topic-filter a { flex: none; color: var(--rose); font-weight: 700; }
+
+.scope-dialog { margin: auto; width: min(92vw, 390px); color: var(--ink); }
+.scope-dialog::backdrop { background: #0006; }
+.scope-dialog h2 { margin: 0 0 18px; font-size: 21px; }
+.scope-dialog label { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 8px; border: 2px solid transparent; border-radius: 14px; cursor: pointer; }
+.scope-dialog label:has(:checked) { border-color: var(--ink); background: var(--paper); box-shadow: 3px 3px var(--green); }
+.scope-dialog input { accent-color: var(--rose); }
+.scope-dialog small { display: block; margin-top: 3px; color: var(--ink-3); }
+.scope-dialog .modal-actions { margin-top: 20px; }
+.scope-dialog [role=alert] { color: var(--rose); }

@@ -51,11 +51,11 @@
   var posts = CW.postsByUser(target.id, me);
   CW.qs('#userPosts').innerHTML = posts.length ? posts.map(function (p) {
     var liked = me && p.likes.indexOf(me.id) >= 0;
-    var txt = esc(p.content).replace(/#([^\s#]+)/g, '<span class="topic">#$1</span>');
+    var txt = CW.postText(p.content);
     return '<article class="post-card">' +
       '<div class="post-head">' + CW.avatarHTML(target, 44) + '<div><span class="post-author">' + esc(target.nickname) + '</span><div class="post-meta">' + CW.fmtTime(p.time) + ' · ' + (p.visibility === 'public' ? '公开' : p.visibility === 'friends' ? '仅好友' : '仅自己') + '</div></div></div>' +
-      '<div class="post-text">' + txt + '</div>' + CW.quoteHTML(p) +
-      (p.images && p.images.length ? '<div class="post-images ' + (p.images.length > 1 ? 'two' : 'one') + '">' + p.images.map(function (im) { return CW.coverHTML(im); }).join('') + '</div>' : '') +
+      CW.postInfo(p) + '<div class="post-text">' + txt + '</div>' + CW.quoteHTML(p) +
+      CW.imageGrid(p.images) +
       '<div class="post-actions"><a href="detail.html?id=' + p.id + '" class="act">❤️ ' + p.likes.length + ' · 💬 ' + p.comments.length + ' 查看</a></div></article>';
   }).join('') : '<div class="card empty"><div>🌱</div><p>TA 还没有公开的动态</p></div>';
 })();

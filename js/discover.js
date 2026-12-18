@@ -99,13 +99,13 @@
   }
 
   /* ================= 板块三：话题探索 ================= */
-  var topics = {};
-  CW.visiblePosts(me).forEach(function (p) { (p.topics || []).forEach(function (t) { topics[t] = (topics[t] || 0) + 1; }); });
+  var topics = Object.create(null);
+  CW.visiblePosts(me).forEach(function (p) { CW.postTopics(p).forEach(function (t) { topics[t] = (topics[t] || 0) + 1; }); });
   var THEME = { '校园日常': '🌸', '摄影打卡': '📷', '校园美食': '🍜', '运动日常': '🏀',
     '学习日常': '📚', '读书笔记': '📖', '编程': '💻', '打卡签到': '📌', '音乐': '🎵' };
   var tarr = Object.keys(topics).sort(function (a, b) { return topics[b] - topics[a]; });
   CW.qs('#topicExplore').innerHTML = tarr.map(function (t) {
-    return '<a class="topic-tile" href="index.html#search=' + encodeURIComponent(t) + '">' +
+    return '<a class="topic-tile" href="' + CW.topicUrl(t) + '">' +
       '<span class="topic-emoji">' + (THEME[t] || '🏷️') + '</span>' +
       '<span class="topic-name">#' + esc(t) + '</span>' +
       '<span class="topic-count">' + topics[t] + ' 条动态</span></a>';

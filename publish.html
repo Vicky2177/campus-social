@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>发布动态 · campus. 校园生活交友平台</title>
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <header class="site-header" id="site-header"></header>
@@ -25,7 +25,7 @@
         <div class="upload-row">
           <label class="btn-upload" for="photoInput">📷 上传本地照片</label>
           <input type="file" id="photoInput" accept="image/*" multiple hidden>
-          <span class="hint" style="margin:0">支持 JPG / PNG / WEBP，自动压缩，最多 3 张</span>
+          <span class="hint" style="margin:0">支持 JPG / PNG / WEBP，自动压缩，最多 9 张</span>
         </div>
         <div class="tag-picker" id="imagePicker" style="margin-top:10px"></div>
         <div class="hint">也可选择下方风格贴图（无照片时替代）</div>
@@ -37,6 +37,10 @@
         <div class="tag-picker" id="topicPicker"></div>
       </div>
 
+      <div class="field">
+        <label for="authorMood">此刻心情</label>
+        <select id="authorMood"><option value="">不显示</option><option>😊 开心</option><option>🤩 激动</option><option>😌 平静</option><option>😢 难过</option><option>😴 疲惫</option></select>
+      </div>
       <div class="field">
         <label>可见范围</label>
         <select name="visibility">
@@ -57,6 +61,7 @@
 
 <footer class="site-footer" id="site-footer"></footer>
 <script src="js/core.js"></script>
+<script src="js/post-ui.js"></script>
 <script src="js/publish.js"></script>
 </body>
 </html>

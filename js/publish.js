@@ -14,7 +14,54 @@
     { key: 'grad-5', emoji: '📖', label: '阅读' }, { key: 'grad-6', emoji: '📚', label: '学习' },
     { key: 'grad-7', emoji: '🍲', label: '聚餐' }, { key: 'grad-8', emoji: '🌇', label: '风景' }
   ];
-  var selectedImages = [], selectedTopics = [];
+  var params = new URLSearchParams(location.search);
+  var post = CW.getPost(params.get('edit'));
+  var form = CW.qs('#publishForm'), text = CW.qs('#postContent');
+  var scope = form.elements.visibility, mood = CW.qs('#authorMood');
+  var submit = CW.qs('[type=submit]', form), cancel = CW.qs('a.btn-ghost', form);
+  if (params.has('edit') && (!post || post.authorId !== me.id)) {
+    form.textContent = '动态不存在或你没有编辑权限。';
+    return;
+  }
+  var selectedImages = post ? post.images.slice() : [];
+  var selectedTopics = post ? post.topics.slice() : [];
+  var repost = post && post.originalId;
+  var destination = 'index.html';
+  if (post) {
+    var from = params.get('from');
+    destination = from === 'detail' ? 'detail.html?id=' + encodeURIComponent(post.id) :
+      from === 'index' ? 'index.html' : 'profile.html';
+    document.title = '编辑动态 · campus.';
+    CW.qs('.section-title').textContent = '✏️ 编辑动态';
+    submit.textContent = '保存修改';
+    cancel.href = destination;
+    cancel.textContent = '取消编辑';
+    text.value = post.content;
+    scope.value = post.visibility;
+    mood.value = post.authorMood || '';
+    ALL_TOPICS = Array.from(new Set(ALL_TOPICS.concat(selectedTopics)));
+    if (repost) {
+      ['#imagePicker', '#topicPicker', '#authorMood'].forEach(function (selector) {
+        CW.qs(selector).closest('.field').hidden = true;
+      });
+      text.maxLength = Math.max(500, text.value.length);
+      text.nextElementSibling.lastChild.textContent = ' / ' + text.maxLength + ' 字 · 仅编辑转发文案和可见范围';
+    }
+  }
+  function signature() {
+    return JSON.stringify([text.value, scope.value, mood.value, selectedImages, selectedTopics]);
+  }
+  var initial = signature(), finished = false;
+  function dirty() { return !finished && (photoInput.disabled || initial !== signature()); }
+  window.addEventListener('beforeunload', function (event) {
+    if (dirty()) { event.preventDefault(); event.returnValue = ''; }
+  });
+  cancel.onclick = function (event) {
+    event.preventDefault();
+    function leave() { finished = true; location.replace(destination); }
+    if (dirty()) CW.confirmBox('放弃尚未保存的修改？', leave);
+    else leave();
+  };
 
   /* ---- 本地照片上传：FileReader 读取 → canvas 压缩 → dataURL ---- */
   var photoInput = CW.qs('#photoInput');
@@ -22,23 +69,27 @@
   if (photoInput) photoInput.onchange = function () {
     var files = Array.prototype.slice.call(photoInput.value ? photoInput.files : []);
     if (!files.length) return;
-    var room = 3 - selectedImages.length;
-    if (room <= 0) { CW.toast('最多 3 张，请先移除已有图片', 'warn'); photoInput.value = ''; return; }
-    if (files.length > room) { CW.toast('最多 3 张，已截取前 ' + room + ' 张', 'warn'); files = files.slice(0, room); }
+    var room = 9 - selectedImages.length;
+    if (room <= 0) { CW.toast('最多 9 张，请先移除已有图片', 'warn'); photoInput.value = ''; return; }
+    if (files.length > room) { CW.toast('最多 9 张，已截取前 ' + room + ' 张', 'warn'); files = files.slice(0, room); }
     uploadLabel.classList.add('busy'); uploadLabel.textContent = '⏳ 处理中…';
     var results = [], done = 0;
-    files.forEach(function (file) {
+    photoInput.disabled = submit.disabled = true;
+    files.forEach(function (file, index) {
       if (!/^image\//.test(file.type)) { done++; check(); return; }
       compressImage(file, 900, 0.72, function (dataUrl) {
-        results.push(dataUrl); done++; check();
+        if (dataUrl) results[index] = dataUrl; done++; check();
       });
     });
     function check() {
       if (done < files.length) return;
-      results.forEach(function (u) { if (selectedImages.length < 3) selectedImages.push(u); });
+      photoInput.disabled = submit.disabled = false;
+      results = results.filter(Boolean).slice(0, 9 - selectedImages.length);
+      selectedImages.push.apply(selectedImages, results);
       uploadLabel.classList.remove('busy'); uploadLabel.textContent = '📷 上传本地照片';
       photoInput.value = ''; renderPreview();
-      CW.toast('照片已添加 ' + results.length + ' 张 📸');
+      var skipped = files.length - results.length;
+      CW.toast('已添加 ' + results.length + ' 张照片' + (skipped ? '，未添加 ' + skipped + ' 张' : ''), skipped ? 'warn' : 'ok');
     }
   };
 
@@ -72,35 +123,41 @@
     b.onclick = function () {
       var key = b.dataset.img, i = selectedImages.indexOf(key);
       if (i >= 0) selectedImages.splice(i, 1);
-      else { if (selectedImages.length >= 3) return CW.toast('最多选择 3 张图片', 'warn'); selectedImages.push(key); }
-      b.classList.toggle('sel');
+      else { if (selectedImages.length >= 9) return CW.toast('最多选择 9 张图片', 'warn'); selectedImages.push(key); }
       renderPreview();
     };
   });
   function renderPreview() {
     CW.qs('#imagePreview').className = 'post-images ' + (selectedImages.length >= 3 ? 'three' : selectedImages.length === 2 ? 'two' : 'one');
     CW.qs('#imagePreview').innerHTML = selectedImages.map(function (key, idx) {
-      var isData = key.indexOf('data:image/') === 0;
-      return '<div style="position:relative">' + CW.coverHTML(key) +
-        '<button type="button" data-rm="' + idx + '" title="移除" style="position:absolute;top:4px;right:4px;border:2px solid #fff;background:var(--ink);color:#fff;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:15px;line-height:1">×</button>' +
-        (isData ? '<span style="position:absolute;left:4px;bottom:4px;background:rgba(20,20,20,.7);color:#fff;font-size:10px;padding:2px 6px;border-radius:6px">真实照片</span>' : '') +
-        '</div>';
+      return '<div style="position:relative"><button class="zoom-photo" type="button" aria-label="放大图片">' +
+        CW.coverHTML(key) + '</button><div class="photo-tools">' +
+        (idx ? '<button type="button" aria-label="前移" data-step="-1">←</button>' : '') +
+        '<button type="button" aria-label="移除图片" data-step="0">×</button>' +
+        (idx < selectedImages.length - 1 ? '<button type="button" aria-label="后移" data-step="1">→</button>' : '') +
+        '</div></div>';
     }).join('');
-    CW.qsa('[data-rm]').forEach(function (b) { b.onclick = function () {
-      var idx = parseInt(b.dataset.rm, 10);
-      var removed = selectedImages[idx];
-      selectedImages.splice(idx, 1);
-      var chip = CW.qs('[data-img="' + removed + '"]');
-      if (chip) chip.classList.remove('sel');
-      renderPreview();
-    }; });
+    CW.qsa('[data-img]').forEach(function (chip) {
+      chip.classList.toggle('sel', selectedImages.includes(chip.dataset.img));
+    });
+    CW.qsa('.photo-tools').forEach(function (tools, index) {
+      tools.onclick = function (event) {
+        if (!event.target.hasAttribute('data-step')) return;
+        var step = Number(event.target.dataset.step);
+        var image = selectedImages.splice(index, 1)[0];
+        if (step) selectedImages.splice(index + step, 0, image);
+        renderPreview();
+      };
+    });
   }
+  renderPreview();
 
   /* 话题选择 */
   CW.qs('#topicPicker').innerHTML = ALL_TOPICS.map(function (t) {
-    return '<button type="button" class="tag-chip" data-topic="' + t + '">#' + t + '</button>';
+    return '<button type="button" class="tag-chip" data-topic="' + CW.esc(t) + '">#' + CW.esc(t) + '</button>';
   }).join('');
   CW.qsa('[data-topic]').forEach(function (b) {
+    b.classList.toggle('sel', selectedTopics.includes(b.dataset.topic));
     b.onclick = function () {
       b.classList.toggle('sel'); var t = b.dataset.topic, i = selectedTopics.indexOf(t);
       if (i >= 0) selectedTopics.splice(i, 1); else selectedTopics.push(t);
@@ -110,27 +167,45 @@
   /* 字数统计 */
   CW.qs('#postContent').oninput = function () { CW.qs('#charCount').textContent = this.value.length; };
 
-  CW.qs('#publishForm').onsubmit = function (e) {
+  text.oninput();
+  form.onsubmit = function (e) {
     e.preventDefault();
-    var content = CW.qs('#postContent').value.trim();
+    var content = text.value.trim();
     var err = CW.qs('#pubErr'); err.textContent = '';
     if (!content) { err.textContent = '动态内容不能为空'; return CW.toast('请填写内容', 'warn'); }
-    if (content.length < 2) { err.textContent = '内容太短了，多写几个字吧'; return; }
+    if (submit.disabled || finished) return;
+    var viewer = CW.currentUser();
+    if (!viewer || viewer.id !== me.id) { err.textContent = '账号已变更，请刷新页面'; return; }
+    if (post) {
+      var latest = CW.getPost(post.id);
+      if (!latest || latest.editedAt !== post.editedAt || latest.visibility !== post.visibility) {
+        err.textContent = '动态已被删除或修改，请先复制文案再刷新。';
+        return;
+      }
+    }
+    if (content.length > text.maxLength) { err.textContent = '内容超出字数限制'; return; }
+    if (!repost && content.length < 2) { err.textContent = '内容太短了，多写几个字吧'; return; }
 
     /* 合并正文中手动输入的 #话题 */
     var inline = content.match(/#([^\s#]+)/g) || [];
-    inline.forEach(function (tag) { var t = tag.slice(1); if (selectedTopics.indexOf(t) < 0) selectedTopics.push(t); });
-
-    CW.createPost({
-      authorId: me.id, content: content, images: selectedImages,
-      topics: selectedTopics, visibility: CW.qs('select[name=visibility]').value
-    });
+    var topics = Array.from(new Set(selectedTopics.concat(inline.map(function (tag) { return tag.slice(1); }))));
+    var changes = { content: content, visibility: scope.value };
+    if (!repost) Object.assign(changes, { topics: topics, images: selectedImages, authorMood: mood.value });
+    if (post) {
+      if (!CW.updatePost(post.id, me.id, changes) && CW.saveOK()) {
+        err.textContent = '无法修改这条动态，请检查权限和内容。';
+        return;
+      }
+    } else {
+      CW.createPost(Object.assign({ authorId: me.id }, changes));
+    }
     if (!CW.saveOK()) {
       err.textContent = '本地存储空间不足，图片过多。请减少照片数量后重试。';
       CW.toast('存储空间不足，请减少照片', 'error');
       return;
     }
-    CW.toast('发布成功，你的动态已出现在首页 🎉');
-    setTimeout(function () { location.href = 'index.html'; }, 900);
+    finished = true; submit.disabled = true;
+    CW.toast(post ? '已保存修改' : '发布成功，你的动态已出现在首页 🎉');
+    setTimeout(function () { location.replace(destination); }, 450);
   };
 })();

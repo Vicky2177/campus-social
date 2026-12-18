@@ -273,6 +273,7 @@
       topics: data.topics || [], visibility: data.visibility || 'public', time: now(),
       likes: [], comments: [], reposts: 0, collects: []
     };
+    if (data.authorMood) p.authorMood = data.authorMood;
     if (data.originalId) p.originalId = data.originalId;
     if (data.parentId) p.parentId = data.parentId;
     database.posts.unshift(p); save(database); return p;
@@ -288,9 +289,19 @@
     save(database); return true;
   }
   function updatePost(id, userId, patch) {
-    var database = db(); var p = getPost(id); if (!p || p.authorId !== userId) return false;
-    ['content', 'topics', 'visibility', 'images'].forEach(function (k) { if (patch[k] !== undefined) p[k] = patch[k]; });
-    save(database); return true;
+    var database = db(), p = getPost(id), viewer = currentUser();
+    if (!viewer || viewer.id !== userId || !p || p.authorId !== userId) return false;
+    var keys = p.originalId ? ['content', 'visibility'] : ['content', 'topics', 'visibility', 'images', 'authorMood'];
+    var next = Object.assign({}, p);
+    keys.forEach(function (key) { if (patch[key] !== undefined) next[key] = patch[key]; });
+    if (!next.content.trim() || next.images.length > 9 ||
+        !['public', 'friends', 'private'].includes(next.visibility)) return false;
+    if (keys.some(function (key) {
+      return key !== 'visibility' && patch[key] !== undefined &&
+        JSON.stringify(p[key] || '') !== JSON.stringify(next[key] || '');
+    })) next.editedAt = now();
+    var posts = database.posts.map(function (item) { return item.id === id ? next : item; });
+    return save(Object.assign({}, database, { posts: posts }));
   }
   /* 可见性：游客只能看 public；登录用户可看 public + 自己的 friends/private + 好友的 friends */
   function canSee(post, viewer) {
@@ -433,6 +444,13 @@
     else arr.sort(function (a, b) { return b.followers.length - a.followers.length; });
     return arr.slice(0, n || 4);
   }
+  function topicUrl(tag) {
+    return 'index.html?topic=' + encodeURIComponent(tag) + '#feedList';
+  }
+  function postTopics(post) {
+    var inline = (post.content.match(/#[^\s#]+/g) || []).map(function (tag) { return tag.slice(1); });
+    return Array.from(new Set(post.topics.concat(inline)));
+  }
   function search(keyword) {
     var kw = keyword.trim().toLowerCase(); if (!kw) return { users: [], posts: [] };
     var users = getUsers().filter(function (u) { return (u.nickname + u.studentId + u.bio + u.tags.join('')).toLowerCase().indexOf(kw) >= 0 && u.status === 'active'; });
@@ -539,7 +557,7 @@
     createUser: createUser, updateUser: updateUser, setStatus: setStatus, resetProfile: resetProfile, touchUser: touchUser,
     getPosts: getPosts, getPost: getPost, createPost: createPost, deletePost: deletePost, updatePost: updatePost,
     visiblePosts: visiblePosts, canSee: canSee, postsByUser: postsByUser, hotPosts: hotPosts, feedFor: feedFor,
-    recommendUsers: recommendUsers, search: search,
+    recommendUsers: recommendUsers, search: search, topicUrl: topicUrl, postTopics: postTopics,
     toggleLike: toggleLike, toggleCollect: toggleCollect, repost: repost, repostSource: repostSource, addComment: addComment, toggleCommentLike: toggleCommentLike, deleteComment: deleteComment,
     MOODS: MOODS, getMoods: getMoods, myMood: myMood, setMood: setMood,
     isFollowing: isFollowing, toggleFollow: toggleFollow,

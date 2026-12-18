@@ -15,8 +15,17 @@
   }
 
   CW.quoteHTML = function (post) {
-    return post.originalId ? quote(CW.getPost(post.originalId)) : '';
+    if (!post.originalId) return '';
+    return '<div data-quote="' + CW.esc(post.originalId) + '">' + quote(CW.getPost(post.originalId)) + '</div>';
   };
+
+  function refreshQuotes(id) {
+    document.querySelectorAll('[data-quote]').forEach(function (node) {
+      if (!id || node.dataset.quote === id) node.innerHTML = quote(CW.getPost(node.dataset.quote));
+    });
+  }
+  document.addEventListener('scopechange', function (event) { refreshQuotes(event.detail); });
+  window.addEventListener('storage', function () { refreshQuotes(); });
 
   CW.openRepost = function (id, onSuccess) {
     if (!CW.requireLogin()) return;
