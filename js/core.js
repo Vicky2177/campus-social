@@ -352,8 +352,37 @@
     return save(db());
   }
 
+  function conversations() {
+    var viewer = currentUser();
+    if (!viewer) return [];
+    return (db().messages || []).filter(function (m) { return m.from === viewer.id || m.to === viewer.id; });
+  }
+
+  function sendMessage(from, to, content) {
+    var viewer = currentUser(), peer = getUser(to);
+    if (!viewer || viewer.id !== from || !peer || from === to ||
+        viewer.status !== 'active' || peer.status !== 'active' || !content.trim() || content.length > 500) return false;
+    var data = db();
+    var message = { id: uid('dm'), from: from, to: to, text: content.trim(), time: now(), read: false };
+    return save(Object.assign({}, data, { messages: (data.messages || []).concat(message) }));
+  }
+
+  function readChat(from) {
+    var viewer = currentUser();
+    if (!viewer) return false;
+    var incoming = conversations().filter(function (m) { return m.from === from && m.to === viewer.id && !m.read; });
+    if (!incoming.length) return true;
+    incoming.forEach(function (m) { m.read = true; });
+    return save(db());
+  }
+
+  function unreadChatCount() {
+    var viewer = currentUser();
+    return conversations().filter(function (m) { return m.to === viewer.id && !m.read; }).length;
+  }
+
   function unreadCount() {
-    return notices().filter(function (item) { return !item.read; }).length;
+    return unreadChatCount() + notices().filter(function (item) { return !item.read; }).length;
   }
 
   function toggleLike(postId, userId) {
@@ -604,6 +633,7 @@
 
   /* ---------- 导出 ---------- */
   global.CW = {
+    conversations: conversations, sendMessage: sendMessage, readChat: readChat, unreadChatCount: unreadChatCount,
     notices: notices, markNotices: markNotices, unreadCount: unreadCount,
     KEY: KEY, uid: uid, now: now, esc: esc, fmtTime: fmtTime, fmtFull: fmtFull, qs: qs, qsa: qsa,
     avatarHTML: avatarHTML, avatarColor: avatarColor, coverHTML: coverHTML,

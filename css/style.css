@@ -672,3 +672,12 @@ a.repost-card:hover { box-shadow: 3px 3px var(--green); }
 .inbox-row small { max-width: 72px; text-align: right; }
 .inbox button:disabled { opacity: .55; cursor: default; }
 .comment:target { outline: 2px solid var(--rose); border-radius: 12px; scroll-margin-top: 130px; }
+.chat #history { height: clamp(220px, 46vh, 560px); overflow-y: auto; border-block: 1px dashed var(--ink-3); padding: 16px 0; margin-bottom: 16px; }
+.bubble-row { display: flex; gap: 10px; margin: 10px 0; }
+.bubble-row.mine { flex-direction: row-reverse; text-align: right; }
+.bubble { border-radius: 4px 20px 20px; background: var(--paper); border: 2px solid var(--ink); padding: 10px 14px; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; }
+.mine .bubble { border-radius: 20px 4px 20px 20px; background: var(--green); color: #181818; }
+.bubble-row > div { max-width: 75%; }
+.chat small { font-size: 11px; color: var(--ink-3); }
+.chat .emoji-pick { margin: 0; }
+.chat #compose textarea { min-height: 66px; }

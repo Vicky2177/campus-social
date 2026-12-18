@@ -1,4 +1,4 @@
-/* 他人主页：展示公开动态、关注/取关、私信（界面展示） */
+/* 他人主页：展示公开动态、关注/取关、私信 */
 (function () {
   'use strict';
   var CW = window.CW, esc = CW.esc;
@@ -30,7 +30,7 @@
       '</div>' +
       '<div class="profile-actions">' +
         (me && me.id !== target.id
-          ? '<button class="btn ' + (following ? 'btn-ghost' : 'btn-primary') + '" id="btnFollow">' + (following ? '✓ 已关注' : '➕ 关注 TA') + '</button><button class="btn" id="btnMsg">💬 私信</button>'
+          ? '<button class="btn ' + (following ? 'btn-ghost' : 'btn-primary') + '" id="btnFollow">' + (following ? '✓ 已关注' : '➕ 关注 TA') + '</button><a class="btn" id="btnMsg" href="chat.html?id=' + encodeURIComponent(target.id) + '">💬 私信</a>'
           : (!me ? '<a href="login.html" class="btn btn-primary">登录后关注</a>' : '<a href="profile.html" class="btn">查看我的主页</a>')) +
       '</div>' +
     '</div>';
@@ -43,9 +43,7 @@
     this.className = 'btn ' + (added ? 'btn-ghost' : 'btn-primary');
     CW.qs('[data-count="followers"] b').textContent = CW.getUser(target.id).followers.length;
   };
-  if (CW.qs('#btnMsg')) CW.qs('#btnMsg').onclick = function () {
-    CW.toast('私信功能演示：已打开与 ' + target.nickname + ' 的对话框（仅界面展示）', 'ok');
-  };
+
 
   /* TA 的动态（仅公开可见） */
   var posts = CW.postsByUser(target.id, me);

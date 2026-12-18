@@ -20,12 +20,37 @@
       (item.read ? '' : ' <b class="unread">未读</b>') + '</small></a>';
   }
 
+  function renderChats() {
+    var peers = new Map();
+    CW.conversations().slice().reverse().forEach(function (m) {
+      var id = m.from === me.id ? m.to : m.from;
+      if (!peers.has(id)) peers.set(id, { last: m, unread: 0 });
+      if (m.to === me.id && !m.read) peers.get(id).unread++;
+    });
+    var html = '';
+    peers.forEach(function (info, id) {
+      var peer = CW.getUser(id);
+      if (!peer) return;
+      html += '<a class="inbox-row" href="chat.html?id=' + encodeURIComponent(id) + '">' +
+        CW.avatarHTML(peer, 42) + '<div><strong>' + esc(peer.nickname) + '</strong><p>' +
+        (info.last.from === me.id ? '我：' : '') + esc(info.last.text.slice(0, 60)) +
+        '</p></div><small>' + CW.fmtTime(info.last.time) +
+        (info.unread ? ' <b class="unread">' + info.unread + '</b>' : '') + '</small></a>';
+    });
+    q('#chatPanel').innerHTML = html || '<p class="empty">还没有私信，去同学主页点击「私信」打个招呼吧。</p>';
+  }
+
   function render() {
     var viewer = CW.currentUser();
     if (!viewer || viewer.id !== me.id) return location.replace('messages.html');
     CW.renderHeader('messages');
     var tab = location.hash.slice(1) || 'all';
     CW.qsa('.inbox-tabs a').forEach(function (link) { link.classList.toggle('selected', link.hash === '#' + tab); });
+    var dm = CW.unreadChatCount();
+    q('#chatTab').textContent = '私信' + (dm ? ' (' + dm + ')' : '');
+    q('#noticePanel').hidden = tab === 'chats';
+    q('#chatPanel').hidden = tab !== 'chats';
+    if (tab === 'chats') return renderChats();
     var all = CW.notices();
     var list = all.filter(function (item) { return !Object.hasOwn(groups, tab) || groups[tab].includes(item.kind); });
     var unread = all.filter(function (item) { return !item.read; }).length;
