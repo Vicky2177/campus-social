@@ -48,4 +48,10 @@
   }
 
   render();
+  var focus = document.getElementById(location.hash.slice(1));
+  if (focus && focus.matches('.comment')) {
+    var thread = focus.closest('details');
+    if (thread) thread.open = true;
+    focus.scrollIntoView({ block: 'center' });
+  }
 })();

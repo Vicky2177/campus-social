@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>消息中心 · campus.</title>
+<link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+<main class="wrap inbox">
+  <h1 class="section-title">消息中心</h1>
+  <nav class="inbox-tabs" aria-label="消息类型">
+    <a href="#all">全部通知</a><a href="#likes">收到的赞</a><a href="#comments">评论与回复</a>
+    <a href="#follow">关注</a><a href="#repost">转发</a>
+  </nav>
+  <section class="card" id="noticePanel">
+    <div class="inbox-title"><strong id="noticeCount"></strong><button id="readAll" class="btn btn-sm">全部通知标为已读</button></div>
+    <div id="notices"></div>
+  </section>
+</main>
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/core.js"></script>
+<script src="js/messages.js"></script>
+</body>
+</html>

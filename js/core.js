@@ -276,6 +276,10 @@
     if (data.authorMood) p.authorMood = data.authorMood;
     if (data.originalId) p.originalId = data.originalId;
     if (data.parentId) p.parentId = data.parentId;
+    if (p.originalId) {
+      var source = getPost(p.parentId || p.originalId);
+      if (source && canSee(p, getUser(source.authorId))) notify(database, 'repost', p.authorId, source.authorId, p.id);
+    }
     database.posts.unshift(p); save(database); return p;
   }
   function deletePost(id, userId) {
@@ -285,6 +289,7 @@
       var source = ref && getPost(ref);
       if (source) source.reposts = Math.max(0, source.reposts - 1);
     });
+    database.notices = (database.notices || []).filter(function (item) { return item.postId !== id; });
     database.posts = database.posts.filter(function (x) { return x.id !== id; });
     save(database); return true;
   }
@@ -314,9 +319,47 @@
   function visiblePosts(viewer) { return getPosts().filter(function (p) { return canSee(p, viewer); }).sort(function (a, b) { return b.time - a.time; }); }
 
   /* ---------- 互动 API ---------- */
+  // 通知与触发它的互动一起保存，只记录引用，展示时重新检查可见性。
+  function notify(data, kind, from, to, postId, commentId, remove) {
+    if (from === to) return;
+    var list = (data.notices || []).filter(function (item) {
+      return !(item.kind === kind && item.from === from && item.to === to &&
+        item.postId === postId && item.commentId === commentId);
+    });
+    if (!remove) list.unshift({ id: uid('n'), kind: kind, from: from, to: to,
+      postId: postId, commentId: commentId, time: now(), read: false });
+    data.notices = list;
+  }
+
+  function notices() {
+    var viewer = currentUser();
+    if (!viewer) return [];
+    var data = db();
+    var posts = new Map(data.posts.map(function (p) { return [p.id, p]; }));
+    return (data.notices || []).filter(function (item) {
+      if (item.to !== viewer.id) return false;
+      if (!item.postId) return true;
+      var post = posts.get(item.postId);
+      return post && canSee(post, viewer) &&
+        (!item.commentId || post.comments.some(function (c) { return c.id === item.commentId; }));
+    });
+  }
+
+  function markNotices(id) {
+    var items = notices().filter(function (item) { return !item.read && (!id || item.id === id); });
+    if (!items.length) return true;
+    items.forEach(function (item) { item.read = true; });
+    return save(db());
+  }
+
+  function unreadCount() {
+    return notices().filter(function (item) { return !item.read; }).length;
+  }
+
   function toggleLike(postId, userId) {
     var database = db(); var p = getPost(postId); if (!p) return false;
     var i = p.likes.indexOf(userId);
+    notify(database, 'like', userId, p.authorId, postId, null, i >= 0);
     if (i >= 0) p.likes.splice(i, 1); else p.likes.push(userId);
     save(database); return i < 0;
   }
@@ -381,12 +424,15 @@
     content = content.trim();
     if (!post || !content || content.length > 200) return null;
     var comment = { id: uid('c'), authorId: userId, content: content, time: now(), likes: [] };
+    var parent;
     if (replyTo) {
-      var parent = post.comments.find(function (item) { return item.id === replyTo; });
+      parent = post.comments.find(function (item) { return item.id === replyTo; });
       if (!parent) return null;
       comment.replyTo = parent.id;
       comment.threadId = parent.threadId || parent.id;
     }
+    if (parent) notify(database, 'reply', userId, parent.authorId, postId, comment.id);
+    if (!parent || parent.authorId !== post.authorId) notify(database, 'comment', userId, post.authorId, postId, comment.id);
     post.comments.push(comment);
     return save(database) ? comment : null;
   }
@@ -397,6 +443,7 @@
     var comment = post.comments.find(function (item) { return item.id === commentId; });
     if (!comment) return false;
     var likes = comment.likes || [];
+    notify(database, 'commentLike', userId, comment.authorId, postId, commentId, likes.includes(userId));
     comment.likes = likes.includes(userId) ? likes.filter(function (id) { return id !== userId; }) : likes.concat(userId);
     return save(database);
   }
@@ -408,6 +455,9 @@
       return item.id === commentId && item.authorId === userId;
     });
     if (index < 0) return false;
+    database.notices = (database.notices || []).filter(function (item) {
+      return item.postId !== postId || item.commentId !== commentId;
+    });
     post.comments.splice(index, 1);
     return save(database);
   }
@@ -418,6 +468,7 @@
     if (me === target) return false;
     var database = db(); var a = getUser(me), b = getUser(target); if (!a || !b) return false;
     var i = a.following.indexOf(target);
+    notify(database, 'follow', me, target, null, null, i >= 0);
     if (i >= 0) { a.following.splice(i, 1); var j = b.followers.indexOf(me); if (j >= 0) b.followers.splice(j, 1); }
     else { a.following.push(target); b.followers.push(me); }
     save(database); return i < 0;
@@ -525,6 +576,10 @@
       { key: 'publish', text: '发布动态', href: 'publish.html' },
       { key: 'profile', text: '我的主页', href: 'profile.html' }
     ];
+    if (u) {
+      var count = unreadCount();
+      nav.push({ key: 'messages', text: '消息' + (count ? ' <b class="unread">' + count + '</b>' : ''), href: 'messages.html' });
+    }
     if (u && u.role === 'admin') nav.push({ key: 'admin', text: '管理后台', href: 'admin.html' });
     var links = nav.map(function (n) {
       return '<a href="' + n.href + '" class="nav-link' + (active === n.key ? ' active' : '') + '">' + n.text + '</a>';
@@ -549,6 +604,7 @@
 
   /* ---------- 导出 ---------- */
   global.CW = {
+    notices: notices, markNotices: markNotices, unreadCount: unreadCount,
     KEY: KEY, uid: uid, now: now, esc: esc, fmtTime: fmtTime, fmtFull: fmtFull, qs: qs, qsa: qsa,
     avatarHTML: avatarHTML, avatarColor: avatarColor, coverHTML: coverHTML,
     db: db, save: save, saveOK: saveOK, resetAll: resetAll,

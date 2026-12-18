@@ -656,3 +656,19 @@ a.repost-card:hover { box-shadow: 3px 3px var(--green); }
 .scope-dialog small { display: block; margin-top: 3px; color: var(--ink-3); }
 .scope-dialog .modal-actions { margin-top: 20px; }
 .scope-dialog [role=alert] { color: var(--rose); }
+
+/* 消息中心 */
+.unread { display: inline-block; background: #c40047; color: white; font-size: 11px; padding: 2px 6px; border-radius: 30px; }
+.inbox { max-width: 860px; padding-top: 16px; }
+.inbox-tabs, .inbox-title, .inbox-row { display: flex; gap: 12px; align-items: center; }
+.inbox-tabs { flex-wrap: wrap; margin-bottom: 18px; gap: 8px; }
+.inbox-tabs a { border-radius: 20px; padding: 8px 14px; font-weight: 700; }
+.inbox-tabs .selected { background: var(--green); color: #181818; box-shadow: 2px 2px var(--ink); border: 2px solid; }
+.inbox-title { justify-content: space-between; flex-wrap: wrap; padding-bottom: 12px; }
+.inbox-row { border-top: 1px dashed var(--ink-3); padding: 18px 0; font-size: 14px; }
+.inbox-row:hover strong { color: var(--rose); }
+.inbox-row > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.inbox-row p { margin: 4px 0 0; color: var(--ink-3); }
+.inbox-row small { max-width: 72px; text-align: right; }
+.inbox button:disabled { opacity: .55; cursor: default; }
+.comment:target { outline: 2px solid var(--rose); border-radius: 12px; scroll-margin-top: 130px; }

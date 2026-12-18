@@ -13,7 +13,7 @@
     var reply = comment.replyTo ? ' 回复 ' + (parent ? '@' + esc(name(parent)) : '已删除的评论') : '';
     var likes = comment.likes || [];
     var liked = !!me && likes.includes(me.id);
-    return '<div class="comment" data-comment="' + esc(comment.id) + '">' +
+    return '<div class="comment" id="comment-' + esc(comment.id) + '" data-comment="' + esc(comment.id) + '">' +
       CW.avatarHTML(CW.getUser(comment.authorId), comment.replyTo ? 28 : 36) +
       '<div class="comment-body"><strong class="comment-author">' + esc(name(comment)) + reply + '</strong>' +
       '<span class="comment-time" title="' + CW.fmtFull(comment.time) + '">' + CW.fmtTime(comment.time) + '</span>' +
