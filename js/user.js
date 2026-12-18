@@ -25,8 +25,7 @@
       '<div class="profile-tags">' + target.tags.map(function (t) { return '<span class="tag-chip sel" style="pointer-events:none">#' + esc(t) + '</span>'; }).join('') + '</div>' +
       '<div class="profile-stat">' +
         '<div class="stat"><b>' + postCount + '</b><span>公开动态</span></div>' +
-        '<div class="stat"><b>' + target.followers.length + '</b><span>粉丝</span></div>' +
-        '<div class="stat"><b>' + target.following.length + '</b><span>关注</span></div>' +
+        CW.profileLists(target) +
         '<div class="stat"><b>' + target.views + '</b><span>访问量</span></div>' +
       '</div>' +
       '<div class="profile-actions">' +
@@ -42,7 +41,7 @@
     CW.toast(added ? '关注成功 💚' : '已取消关注');
     this.textContent = added ? '✓ 已关注' : '➕ 关注 TA';
     this.className = 'btn ' + (added ? 'btn-ghost' : 'btn-primary');
-    CW.qs('.profile-stat .stat:nth-child(2) b').textContent = CW.getUser(target.id).followers.length;
+    CW.qs('[data-count="followers"] b').textContent = CW.getUser(target.id).followers.length;
   };
   if (CW.qs('#btnMsg')) CW.qs('#btnMsg').onclick = function () {
     CW.toast('私信功能演示：已打开与 ' + target.nickname + ' 的对话框（仅界面展示）', 'ok');

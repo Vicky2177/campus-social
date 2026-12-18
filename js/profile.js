@@ -25,8 +25,7 @@
         '<div class="profile-tags">' + (me.tags.length ? me.tags.map(function (t) { return '<span class="tag-chip sel" style="pointer-events:none">#' + esc(t) + '</span>'; }).join('') : '<span style="color:var(--ink-3);font-size:13px">还没有添加兴趣标签</span>') + '</div>' +
         '<div class="profile-stat">' +
           '<div class="stat"><b>' + postCount + '</b><span>动态</span></div>' +
-          '<div class="stat"><b>' + me.followers.length + '</b><span>粉丝</span></div>' +
-          '<div class="stat"><b>' + me.following.length + '</b><span>关注</span></div>' +
+          CW.profileLists(me) +
           '<div class="stat"><b>' + me.views + '</b><span>访问量</span></div>' +
           '<div class="stat"><b>' + CW.fmtTime(me.lastActive) + '</b><span>最近活跃</span></div>' +
         '</div>' +
@@ -55,6 +54,8 @@
   function openEdit() {
     editAvatar = me.avatar; editTags = me.tags.slice();
     var f = CW.qs('#editForm');
+    f.followersPrivacy.value = me.followersPrivacy || 'public';
+    f.followingPrivacy.value = me.followingPrivacy || 'public';
     f.nickname.value = me.nickname; f.bio.value = me.bio || '';
     CW.qs('#editAvatarPicker').innerHTML = EMOJIS.map(function (e) {
       return '<button type="button" class="avatar-opt' + (e === editAvatar ? ' sel' : '') + '" data-emoji="' + e + '" style="background:' + CW.avatarColor(e) + '">' + e + '</button>';
@@ -82,24 +83,57 @@
     e.preventDefault();
     var nickname = e.target.nickname.value.trim();
     if (nickname.length < 2) return CW.toast('昵称至少 2 个字', 'warn');
-    CW.updateUser(me.id, { nickname: nickname, bio: e.target.bio.value.trim(), avatar: editAvatar, tags: editTags });
+    CW.updateUser(me.id, { nickname: nickname, bio: e.target.bio.value.trim(), avatar: editAvatar, tags: editTags,
+      followersPrivacy: e.target.followersPrivacy.value, followingPrivacy: e.target.followingPrivacy.value });
+    if (!CW.saveOK()) return CW.toast('资料保存失败，请检查浏览器存储空间', 'warn');
     CW.qs('#editModal').style.display = 'none';
     CW.toast('资料已更新 ✨'); renderProfile(); CW.renderHeader('profile');
   };
 
+  var saved = location.hash === '#saved';
+  CW.qs('#postsTab').onclick = function () { location.hash = 'posts'; };
+  CW.qs('#savedTab').onclick = function () { location.hash = 'saved'; };
+  window.addEventListener('hashchange', function () {
+    saved = location.hash === '#saved';
+    renderMyPosts();
+  });
+
   function renderMyPosts() {
-    var posts = CW.getPosts().filter(function (p) { return p.authorId === me.id; });
-    CW.qs('#myPostCount').textContent = '(' + posts.length + ')';
+    var viewer = CW.currentUser();
+    if (!viewer || viewer.id !== me.id) return location.reload();
+    var mine = CW.getPosts().filter(function (p) { return p.authorId === me.id; });
+    var favorites = CW.visiblePosts(viewer).filter(function (p) { return p.collects.indexOf(me.id) >= 0; });
+    CW.qs('#postsTab').setAttribute('aria-pressed', !saved);
+    CW.qs('#savedTab').setAttribute('aria-pressed', saved);
+    CW.qs('#myPostCount').textContent = '(' + mine.length + ')';
+    CW.qs('#savedCount').textContent = '(' + favorites.length + ')';
+    var posts = saved ? favorites : mine;
+    var empty = saved ? '还没有可查看的收藏，点击动态上的 ☆ 即可收藏。' :
+      '还没有发布动态，<a href="publish.html" style="color:var(--rose);font-weight:800">去发布第一条</a>';
     CW.qs('#myPosts').innerHTML = posts.length ? posts.map(function (p) {
+      var author = CW.getUser(p.authorId) || { nickname: '未知用户' };
+      var href = p.authorId === me.id ? 'profile.html' : 'user.html?id=' + encodeURIComponent(p.authorId);
       var txt = esc(p.content).replace(/#([^\s#]+)/g, '<span class="topic">#$1</span>');
       return '<article class="post-card" data-id="' + p.id + '">' +
-        '<div class="post-head">' + CW.avatarHTML(me, 42) + '<div><a href="profile.html" class="post-author">' + esc(me.nickname) + '</a><div class="post-meta">' + CW.fmtFull(p.time) + ' · ' + (p.visibility === 'public' ? '公开' : p.visibility === 'friends' ? '仅好友' : '仅自己') + '</div></div>' +
+        '<div class="post-head">' + CW.avatarHTML(author, 42) + '<div><a href="' + href + '" class="post-author">' + esc(author.nickname) + '</a><div class="post-meta">' + CW.fmtFull(p.time) + ' · ' + (p.visibility === 'public' ? '公开' : p.visibility === 'friends' ? '仅好友' : '仅自己') + '</div></div>' +
+        (saved ? '<button class="btn btn-ghost btn-sm" style="margin-left:auto" data-remove="' + p.id + '">取消收藏</button>' :
         '<button class="btn btn-ghost btn-sm" style="margin-left:auto" data-edit="' + p.id + '">✏️ 编辑</button>' +
-        '<button class="btn btn-ghost btn-sm" data-del="' + p.id + '">🗑️ 删除</button></div>' +
+        '<button class="btn btn-ghost btn-sm" data-del="' + p.id + '">🗑️ 删除</button>') + '</div>' +
         '<div class="post-text">' + txt + '</div>' +
         (p.images && p.images.length ? '<div class="post-images ' + (p.images.length > 1 ? 'two' : 'one') + '">' + p.images.map(function (im) { return CW.coverHTML(im); }).join('') + '</div>' : '') +
         '<div class="post-actions"><a href="detail.html?id=' + p.id + '" class="act" style="cursor:pointer">❤️ ' + p.likes.length + ' · 💬 ' + p.comments.length + ' 查看详情</a></div></article>';
-    }).join('') : '<div class="card empty"><div>📝</div><p>还没有发布动态，<a href="publish.html" style="color:var(--rose);font-weight:800">去发布第一条</a></p></div>';
+    }).join('') : '<div class="card empty"><p>' + empty + '</p></div>';
+
+    CW.qsa('[data-remove]').forEach(function (button) {
+      button.onclick = function () {
+        var viewer = CW.currentUser();
+        if (!viewer || viewer.id !== me.id) return location.reload();
+        var post = CW.getPost(button.dataset.remove);
+        if (post && post.collects.indexOf(me.id) >= 0) CW.toggleCollect(post.id, me.id);
+        renderMyPosts();
+        if (!CW.saveOK()) CW.toast('收藏修改未能保存', 'warn');
+      };
+    });
 
     CW.qsa('[data-del]').forEach(function (b) {
       b.onclick = function () { CW.confirmBox('确定删除这条动态？', function () { CW.deletePost(b.dataset.del, me.id); CW.toast('已删除'); renderMyPosts(); renderProfile(); }); };
