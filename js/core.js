@@ -296,7 +296,10 @@
     keys.forEach(function (key) { if (patch[key] !== undefined) next[key] = patch[key]; });
     if (!next.content.trim() || next.images.length > 9 ||
         !['public', 'friends', 'private'].includes(next.visibility)) return false;
-    next.editedAt = now();
+    if (keys.some(function (key) {
+      return key !== 'visibility' && patch[key] !== undefined &&
+        JSON.stringify(p[key] || '') !== JSON.stringify(next[key] || '');
+    })) next.editedAt = now();
     var posts = database.posts.map(function (item) { return item.id === id ? next : item; });
     return save(Object.assign({}, database, { posts: posts }));
   }

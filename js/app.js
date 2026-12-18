@@ -49,7 +49,6 @@
     var author = CW.getUser(p.authorId);
     var liked = me && p.likes.indexOf(me.id) >= 0;
     var collected = me && p.collects.indexOf(me.id) >= 0;
-    var vis = p.visibility === 'public' ? '公开' : (p.visibility === 'friends' ? '仅好友' : '仅自己');
     var txt = CW.postText(p.content);
     var imgs = CW.imageGrid(p.images);
     /* 心情回应分布 */
@@ -76,7 +75,7 @@
     return '<article class="post-card" data-id="' + p.id + '">' +
       '<div class="post-head">' + CW.avatarHTML(author, 46) +
         '<div><a href="user.html?id=' + p.authorId + '" class="post-author">' + esc(author ? author.nickname : '已注销') + '</a>' +
-        '<div class="post-meta">学号 ' + esc(author ? author.studentId : '-') + ' · <span class="post-visibility">' + vis + '</span></div></div>' +
+        '<div class="post-meta">学号 ' + esc(author ? author.studentId : '-') + ' · ' + CW.scopeLabel(p) + '</div></div>' +
         '<div class="post-controls"><span class="post-time">' + CW.fmtTime(p.time) + '</span>' + CW.postMenu(p) + '</div>' +
       '</div>' +
       CW.postInfo(p) + '<div class="post-text">' + txt + '</div>' + CW.quoteHTML(p) + imgs + moodBar + actions +
@@ -201,6 +200,7 @@
   }
 
   /* ---- 侧栏：热门推荐（按点赞动态更新） ---- */
+  document.addEventListener('scopechange', renderSide);
   function renderSide() {
     var hot = CW.hotPosts(5);
     CW.qs('#hotList').innerHTML = hot.map(function (p, i) {

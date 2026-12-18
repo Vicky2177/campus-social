@@ -47,7 +47,6 @@
       text.maxLength = Math.max(500, text.value.length);
       text.nextElementSibling.lastChild.textContent = ' / ' + text.maxLength + ' 字 · 仅编辑转发文案和可见范围';
     }
-    if (location.hash === '#scope') scope.focus();
   }
   function signature() {
     return JSON.stringify([text.value, scope.value, mood.value, selectedImages, selectedTopics]);
@@ -179,7 +178,7 @@
     if (!viewer || viewer.id !== me.id) { err.textContent = '账号已变更，请刷新页面'; return; }
     if (post) {
       var latest = CW.getPost(post.id);
-      if (!latest || latest.editedAt !== post.editedAt) {
+      if (!latest || latest.editedAt !== post.editedAt || latest.visibility !== post.visibility) {
         err.textContent = '动态已被删除或修改，请先复制文案再刷新。';
         return;
       }

@@ -19,9 +19,57 @@
     var from = location.pathname.split('/').pop().split('.')[0] || 'index';
     var url = 'publish.html?edit=' + encodeURIComponent(post.id) + '&amp;from=' + encodeURIComponent(from);
     return '<details class="post-menu"><summary aria-label="动态操作">•••</summary><div>' +
-      '<a href="' + url + '">编辑动态</a><a href="' + url + '#scope">修改权限</a>' +
+      '<a href="' + url + '">编辑动态</a><button data-scope="' + CW.esc(post.id) + '">修改权限</button>' +
       '<button data-delete-post="' + CW.esc(post.id) + '">删除动态</button></div></details>';
   };
+
+  var scopes = {
+    public: ['公开', '所有人可见'],
+    friends: ['仅好友', '互相关注的用户可见'],
+    private: ['仅自己', '只有自己可以查看']
+  };
+
+  CW.scopeLabel = function (post) {
+    return '<span class="post-visibility" data-scope-label="' + CW.esc(post.id) + '">' +
+      scopes[post.visibility][0] + '</span>';
+  };
+
+  function editScope(id) {
+    var me = CW.currentUser(), post = CW.getPost(id);
+    if (!me || !post || post.authorId !== me.id) return CW.toast('无法修改这条动态', 'warn');
+    var dialog = document.createElement('dialog');
+    dialog.className = 'modal-box scope-dialog';
+    dialog.setAttribute('aria-labelledby', 'scopeTitle');
+    dialog.innerHTML = '<form><h2 id="scopeTitle">谁可以看这条动态</h2>' +
+      Object.keys(scopes).map(function (key) {
+        return '<label><input type="radio" name="visibility" value="' + key + '"' +
+          (post.visibility === key ? ' checked' : '') + '><span><strong>' + scopes[key][0] +
+          '</strong><small>' + scopes[key][1] + '</small></span></label>';
+      }).join('') + '<div role="alert"></div><div class="modal-actions">' +
+      '<button type="button" class="btn btn-ghost">取消</button>' +
+      '<button class="btn btn-primary">确认修改</button></div></form>';
+    document.body.appendChild(dialog);
+    dialog.onclose = function () { dialog.remove(); };
+    dialog.querySelector('button').onclick = function () { dialog.close(); };
+    dialog.querySelector('form').onsubmit = function (event) {
+      event.preventDefault();
+      var value = event.target.elements.visibility.value;
+      var current = CW.getPost(id);
+      if (!current || current.visibility !== post.visibility ||
+          !CW.updatePost(id, me.id, { visibility: value })) {
+        dialog.querySelector('[role=alert]').textContent = '保存失败，请刷新后重试。';
+        return;
+      }
+      dialog.close();
+      document.querySelectorAll('[data-scope-label]').forEach(function (label) {
+        if (label.dataset.scopeLabel === id) label.textContent = scopes[value][0];
+      });
+      document.dispatchEvent(new CustomEvent('scopechange', { detail: id }));
+      CW.toast('已设置为' + scopes[value][0]);
+    };
+    dialog.showModal();
+    dialog.querySelector(':checked').focus();
+  }
 
   CW.imageGrid = function (images) {
     if (!images || !images.length) return '';
@@ -64,6 +112,11 @@
     document.querySelectorAll('.post-menu[open]').forEach(function (menu) {
       if (!menu.contains(event.target)) menu.open = false;
     });
+    var scope = event.target.closest('[data-scope]');
+    if (scope) {
+      scope.closest('details').open = false;
+      return editScope(scope.dataset.scope);
+    }
     var image = event.target.closest('.zoom-photo');
     if (image) preview(image);
     var remove = event.target.closest('[data-delete-post]');

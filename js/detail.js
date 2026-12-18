@@ -21,7 +21,7 @@
     CW.qs('#detailBox').innerHTML =
       '<article class="post-card">' +
         '<div class="post-head">' + CW.avatarHTML(author, 52) +
-          '<div><a href="user.html?id=' + author.id + '" class="post-author">' + esc(author.nickname) + '</a><div class="post-meta">学号 ' + esc(author.studentId) + '</div></div>' +
+          '<div><a href="user.html?id=' + author.id + '" class="post-author">' + esc(author.nickname) + '</a><div class="post-meta">学号 ' + esc(author.studentId) + ' · ' + CW.scopeLabel(p) + '</div></div>' +
           '<div class="post-controls"><span class="post-time">' + CW.fmtFull(p.time) + '</span>' + CW.postMenu(p) + '</div>' + '</div>' +
         CW.postInfo(p) + '<div class="post-text" style="font-size:16px;margin-top:18px">' + txt + '</div>' + CW.quoteHTML(p) +
         CW.imageGrid(p.images) +
