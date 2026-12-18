@@ -24,17 +24,19 @@
 
   /* ---- 统计 ---- */
   CW.qs('#statUsers').textContent = CW.getUsers().filter(function (u) { return u.status === 'active' && u.role !== 'admin'; }).length;
-  CW.qs('#statPosts').textContent = CW.getPosts().filter(function (p) { return CW.now() - p.time < 86400000; }).length;
+
   if (me) CW.qs('#checkinLine').innerHTML = CW.checkedToday(me.id) ? '✅ 今日已打卡签到' : '📌 今日还没打卡，去主页签到吧';
 
   /* ---- 跑马灯：新动态提示 ---- */
-  (function () {
-    var lines = CW.getPosts().slice(0, 5).map(function (p) {
+  function renderTicker() {
+    CW.qs('#statPosts').textContent = CW.visiblePosts(me).filter(function (p) { return CW.now() - p.time < 86400000; }).length;
+    var lines = CW.visiblePosts(me).slice(0, 5).map(function (p) {
       var author = CW.getUser(p.authorId);
       return '<span>🔔 <b>' + esc(author ? author.nickname : '同学') + '</b> 发布了新动态：' + esc(p.content.slice(0, 20)) + '…</span>';
     });
     CW.qs('#tickerTrack').innerHTML = lines.join('') + lines.join('');
-  })();
+  }
+  renderTicker();
 
   /* ---- 游客提示 ---- */
   CW.qs('#guestNote').style.display = me ? 'none' : 'block';
@@ -80,7 +82,7 @@
         '<div class="post-meta">学号 ' + esc(author ? author.studentId : '-') + ' · <span class="post-visibility">' + vis + '</span></div></div>' +
         '<span class="post-time">' + CW.fmtTime(p.time) + '</span>' +
       '</div>' +
-      '<div class="post-text">' + txt + '</div>' + imgs + moodBar + actions +
+      '<div class="post-text">' + txt + '</div>' + CW.quoteHTML(p) + imgs + moodBar + actions +
       '<div class="comment-area"></div>' +
       '</article>';
   }
@@ -151,11 +153,11 @@
     if (!CW.requireLogin()) return;
     var post = CW.getPost(id);
     if (act === 'like') { CW.toggleLike(id, me.id); CW.toast(post.likes.indexOf(me.id) >= 0 ? '已点赞 ❤️' : '已取消点赞'); }
-    else if (act === 'repost') { CW.repost(id); CW.toast('已转发 🔁'); }
+    else if (act === 'repost') { return CW.openRepost(id, function () { renderFeed(); renderSide(); renderTicker(); }); }
     else if (act === 'collect') { var c = CW.toggleCollect(id, me.id); CW.toast(c ? '已收藏 ⭐' : '已取消收藏'); }
     else if (act === 'delete') {
       CW.confirmBox('确定删除这条动态吗？删除后无法恢复。', function () {
-        CW.deletePost(id, me.id); CW.toast('已删除'); renderFeed(); renderSide();
+        CW.deletePost(id, me.id); CW.toast('已删除'); renderTicker(); renderFeed(); renderSide();
       });
       return;
     }
@@ -223,7 +225,7 @@
         '<button class="btn btn-sm ' + (me && CW.isFollowing(me.id, u.id) ? 'btn-ghost' : 'btn-primary') + '" data-follow="' + u.id + '">' + (me && CW.isFollowing(me.id, u.id) ? '已关注' : '+关注') + '</button></div>';
     }).join('');
     var topics = {};
-    CW.getPosts().forEach(function (p) { p.topics.forEach(function (t) { topics[t] = (topics[t] || 0) + 1; }); });
+    CW.visiblePosts(me).forEach(function (p) { p.topics.forEach(function (t) { topics[t] = (topics[t] || 0) + 1; }); });
     var arr = Object.keys(topics).sort(function (a, b) { return topics[b] - topics[a]; }).slice(0, 6);
     CW.qs('#topicList').innerHTML = arr.map(function (t) {
       return '<span class="tag-chip" style="margin:0 6px 8px 0;display:inline-block">#' + esc(t) + ' <small>(' + topics[t] + ')</small></span>';

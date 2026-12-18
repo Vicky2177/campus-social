@@ -32,7 +32,7 @@
         '<div class="post-head">' + CW.avatarHTML(author, 52) +
           '<div><a href="user.html?id=' + author.id + '" class="post-author">' + esc(author.nickname) + '</a><div class="post-meta">学号 ' + esc(author.studentId) + '</div></div>' +
           '<span class="post-time">' + CW.fmtFull(p.time) + '</span></div>' +
-        '<div class="post-text" style="font-size:16px;margin-top:18px">' + txt + '</div>' +
+        '<div class="post-text" style="font-size:16px;margin-top:18px">' + txt + '</div>' + CW.quoteHTML(p) +
         (p.images && p.images.length ? '<div class="post-images ' + (p.images.length > 1 ? 'two' : 'one') + '">' + p.images.map(function (im) { return CW.coverHTML(im); }).join('') + '</div>' : '') +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">' + p.topics.map(function (t) { return '<span class="tag-chip sel" style="pointer-events:none">#' + esc(t) + '</span>'; }).join('') + '</div>' +
         '<div class="post-actions">' +
@@ -51,7 +51,7 @@
 
     CW.qs('#dLike').onclick = function () { if (!CW.requireLogin()) return; CW.toggleLike(id, me.id); CW.toast(CW.getPost(id).likes.indexOf(me.id) >= 0 ? '已点赞 ❤️' : '已取消点赞'); render(); };
     CW.qs('#dCollect').onclick = function () { if (!CW.requireLogin()) return; var c = CW.toggleCollect(id, me.id); CW.toast(c ? '已收藏 ⭐' : '已取消收藏'); render(); };
-    CW.qs('#dRepost').onclick = function () { if (!CW.requireLogin()) return; CW.repost(id); CW.toast('已转发 🔁'); render(); };
+    CW.qs('#dRepost').onclick = function () { if (!CW.requireLogin()) return; CW.openRepost(id, render); };
 
     CW.qsa('[data-delc]').forEach(function (b) {
       b.onclick = function () { CW.confirmBox('删除这条评论？', function () { CW.deleteComment(id, b.dataset.delc, me.id); CW.toast('已删除'); render(); }); };
