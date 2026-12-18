@@ -51,9 +51,7 @@
     var collected = me && p.collects.indexOf(me.id) >= 0;
     var vis = p.visibility === 'public' ? '公开' : (p.visibility === 'friends' ? '仅好友' : '仅自己');
     var txt = esc(p.content).replace(/#([^\s#]+)/g, '<span class="topic">#$1</span>');
-    var imgs = p.images && p.images.length
-      ? '<div class="post-images ' + (p.images.length >= 3 ? 'three' : p.images.length === 2 ? 'two' : 'one') + '">' + p.images.map(function (im) { return CW.coverHTML(im); }).join('') + '</div>'
-      : '';
+    var imgs = CW.imageGrid(p.images);
     /* 心情回应分布 */
     var moods = CW.getMoods(p), myMood = CW.myMood(p, me ? me.id : '');
     var moodCount = CW.MOODS.reduce(function (s, m) { return s + ((moods[m] && moods[m].length) || 0); }, 0);
@@ -70,7 +68,6 @@
       actionBtn('', '💬', '评论', p.comments.length, 'data-act="comment"') +
       actionBtn('', '🔁', '转发', p.reposts, 'data-act="repost"') +
       actionBtn(collected ? 'collected' : '', collected ? '⭐' : '☆', '收藏', '', 'data-act="collect"') +
-      (me && me.id === p.authorId ? actionBtn('danger', '🗑️', '删除', '', 'data-act="delete"') : '') +
       '</div>' +
       '<div class="mood-picker" hidden>' + CW.MOODS.map(function (m) {
         return '<button type="button" class="mood-opt' + (myMood === m ? ' sel' : '') + '" data-mood="' + m + '" title="' + m + '">' + m + '</button>';
@@ -80,9 +77,9 @@
       '<div class="post-head">' + CW.avatarHTML(author, 46) +
         '<div><a href="user.html?id=' + p.authorId + '" class="post-author">' + esc(author ? author.nickname : '已注销') + '</a>' +
         '<div class="post-meta">学号 ' + esc(author ? author.studentId : '-') + ' · <span class="post-visibility">' + vis + '</span></div></div>' +
-        '<span class="post-time">' + CW.fmtTime(p.time) + '</span>' +
+        '<span class="post-time">' + CW.fmtTime(p.time) + '</span>' + CW.postMenu(p) +
       '</div>' +
-      '<div class="post-text">' + txt + '</div>' + CW.quoteHTML(p) + imgs + moodBar + actions +
+      CW.postInfo(p) + '<div class="post-text">' + txt + '</div>' + CW.quoteHTML(p) + imgs + moodBar + actions +
       '<div class="comment-area"></div>' +
       '</article>';
   }
@@ -144,12 +141,7 @@
     if (act === 'like') { CW.toggleLike(id, me.id); CW.toast(post.likes.indexOf(me.id) >= 0 ? '已点赞 ❤️' : '已取消点赞'); }
     else if (act === 'repost') { return CW.openRepost(id, function () { renderFeed(); renderSide(); renderTicker(); }); }
     else if (act === 'collect') { var c = CW.toggleCollect(id, me.id); CW.toast(c ? '已收藏 ⭐' : '已取消收藏'); }
-    else if (act === 'delete') {
-      CW.confirmBox('确定删除这条动态吗？删除后无法恢复。', function () {
-        CW.deletePost(id, me.id); CW.toast('已删除'); renderTicker(); renderFeed(); renderSide();
-      });
-      return;
-    }
+
     renderFeed(); renderSide();
   });
 

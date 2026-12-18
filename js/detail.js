@@ -22,9 +22,9 @@
       '<article class="post-card">' +
         '<div class="post-head">' + CW.avatarHTML(author, 52) +
           '<div><a href="user.html?id=' + author.id + '" class="post-author">' + esc(author.nickname) + '</a><div class="post-meta">学号 ' + esc(author.studentId) + '</div></div>' +
-          '<span class="post-time">' + CW.fmtFull(p.time) + '</span></div>' +
-        '<div class="post-text" style="font-size:16px;margin-top:18px">' + txt + '</div>' + CW.quoteHTML(p) +
-        (p.images && p.images.length ? '<div class="post-images ' + (p.images.length > 1 ? 'two' : 'one') + '">' + p.images.map(function (im) { return CW.coverHTML(im); }).join('') + '</div>' : '') +
+          '<span class="post-time">' + CW.fmtFull(p.time) + '</span>' + CW.postMenu(p) + '</div>' +
+        CW.postInfo(p) + '<div class="post-text" style="font-size:16px;margin-top:18px">' + txt + '</div>' + CW.quoteHTML(p) +
+        CW.imageGrid(p.images) +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">' + p.topics.map(function (t) { return '<span class="tag-chip sel" style="pointer-events:none">#' + esc(t) + '</span>'; }).join('') + '</div>' +
         '<div class="post-actions">' +
           '<button class="act ' + (liked ? 'liked' : '') + '" id="dLike">' + (liked ? '❤️' : '🤍') + ' 赞 ' + p.likes.length + '</button>' +

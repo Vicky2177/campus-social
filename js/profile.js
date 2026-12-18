@@ -117,10 +117,9 @@
       return '<article class="post-card" data-id="' + p.id + '">' +
         '<div class="post-head">' + CW.avatarHTML(author, 42) + '<div><a href="' + href + '" class="post-author">' + esc(author.nickname) + '</a><div class="post-meta">' + CW.fmtFull(p.time) + ' · ' + (p.visibility === 'public' ? '公开' : p.visibility === 'friends' ? '仅好友' : '仅自己') + '</div></div>' +
         (saved ? '<button class="btn btn-ghost btn-sm" style="margin-left:auto" data-remove="' + p.id + '">取消收藏</button>' :
-        '<button class="btn btn-ghost btn-sm" style="margin-left:auto" data-edit="' + p.id + '">✏️ 编辑</button>' +
-        '<button class="btn btn-ghost btn-sm" data-del="' + p.id + '">🗑️ 删除</button>') + '</div>' +
-        '<div class="post-text">' + txt + '</div>' + CW.quoteHTML(p) +
-        (p.images && p.images.length ? '<div class="post-images ' + (p.images.length > 1 ? 'two' : 'one') + '">' + p.images.map(function (im) { return CW.coverHTML(im); }).join('') + '</div>' : '') +
+        CW.postMenu(p)) + '</div>' +
+        CW.postInfo(p) + '<div class="post-text">' + txt + '</div>' + CW.quoteHTML(p) +
+        CW.imageGrid(p.images) +
         '<div class="post-actions"><a href="detail.html?id=' + p.id + '" class="act" style="cursor:pointer">❤️ ' + p.likes.length + ' · 💬 ' + p.comments.length + ' 查看详情</a></div></article>';
     }).join('') : '<div class="card empty"><p>' + empty + '</p></div>';
 
@@ -132,17 +131,6 @@
         if (post && post.collects.indexOf(me.id) >= 0) CW.toggleCollect(post.id, me.id);
         renderMyPosts();
         if (!CW.saveOK()) CW.toast('收藏修改未能保存', 'warn');
-      };
-    });
-
-    CW.qsa('[data-del]').forEach(function (b) {
-      b.onclick = function () { CW.confirmBox('确定删除这条动态？', function () { CW.deletePost(b.dataset.del, me.id); CW.toast('已删除'); renderMyPosts(); renderProfile(); }); };
-    });
-    CW.qsa('[data-edit]').forEach(function (b) {
-      b.onclick = function () {
-        var p = CW.getPost(b.dataset.edit);
-        var c = prompt('编辑动态内容：', p.content);
-        if (c && c.trim()) { CW.updatePost(p.id, me.id, { content: c.trim() }); CW.toast('已更新'); renderMyPosts(); }
       };
     });
   }
