@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>注册 · campus. 校园生活交友平台</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<div class="auth-page">
+  <div class="auth-card wide">
+    <h1 class="auth-title">加入 campus<span class="brand-dot">.</span></h1>
+    <p class="auth-sub">用学号注册，开启你的校园社交生活 🎓</p>
+
+    <form id="regForm" novalidate>
+      <div class="field-row">
+        <div class="field">
+          <label>学号 *</label>
+          <input name="studentId" placeholder="如 20230101" maxlength="12" autocomplete="off">
+          <div class="err" id="err-studentId"></div>
+        </div>
+        <div class="field">
+          <label>昵称 *</label>
+          <input name="nickname" placeholder="想让大家怎么称呼你" maxlength="16">
+          <div class="err" id="err-nickname"></div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>密码 *</label>
+          <div class="pwd-wrap">
+            <input name="password" type="password" placeholder="至少 6 位" maxlength="20">
+            <button type="button" class="pwd-toggle" data-toggle-pwd>显示</button>
+          </div>
+          <div class="err" id="err-password"></div>
+        </div>
+        <div class="field">
+          <label>确认密码 *</label>
+          <input name="password2" type="password" placeholder="再输入一次密码" maxlength="20">
+          <div class="err" id="err-password2"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>选择头像</label>
+        <div class="avatar-picker" id="avatarPicker"></div>
+      </div>
+
+      <div class="field">
+        <label>个人简介</label>
+        <textarea name="bio" placeholder="介绍一下自己吧，比如专业、爱好…" maxlength="120"></textarea>
+        <div class="hint">选填，最多 120 字</div>
+      </div>
+
+      <div class="field">
+        <label>兴趣标签（可多选）</label>
+        <div class="tag-picker" id="tagPicker"></div>
+      </div>
+
+      <button class="btn btn-primary btn-block" type="submit">🎉 完成注册</button>
+    </form>
+
+    <div class="auth-alt">已经有账号了？<a href="login.html">立即登录</a></div>
+  </div>
+</div>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/core.js"></script>
+<script src="js/register.js"></script>
+</body>
+</html>

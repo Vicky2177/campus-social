@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的主页 · campus. 校园生活交友平台</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<main class="wrap" style="padding-top:28px">
+  <div id="profileBox"></div>
+
+  <div class="section-title" style="margin-top:34px">我的动态 <span id="myPostCount" style="font-size:14px;color:var(--ink-3)"></span></div>
+  <hr class="section-line">
+  <div id="myPosts"></div>
+</main>
+
+<!-- 编辑资料弹窗 -->
+<div class="modal-mask" id="editModal" style="display:none">
+  <div class="modal-box" style="max-width:520px">
+    <h2 class="section-title" style="margin-top:0">编辑资料</h2>
+    <form id="editForm">
+      <div class="field-row">
+        <div class="field"><label>昵称</label><input name="nickname" maxlength="16"></div>
+        <div class="field"><label>头像</label><div class="avatar-picker" id="editAvatarPicker"></div></div>
+      </div>
+      <div class="field"><label>个人简介</label><textarea name="bio" maxlength="120"></textarea></div>
+      <div class="field"><label>兴趣标签</label><div class="tag-picker" id="editTagPicker"></div></div>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost" id="editCancel">取消</button><button type="submit" class="btn btn-primary">保存</button></div>
+    </form>
+  </div>
+</div>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/core.js"></script>
+<script src="js/profile.js"></script>
+</body>
+</html>

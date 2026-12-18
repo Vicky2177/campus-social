@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>发现 · campus. 校园生活交友平台</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<main class="wrap" style="padding-top:28px">
+
+  <!-- ============ 板块一：横向精选轮播（仿 POPEYE ピックアップ） ============ -->
+  <section class="pickup">
+    <span class="pickup-tab">✨ 本周精选 · PICK UP</span>
+    <div class="pickup-viewport">
+      <div class="pickup-track" id="pickupTrack"></div>
+    </div>
+    <div class="pickup-foot">
+      <span class="pickup-page" id="pickupPage">1 / 1</span>
+      <div class="pickup-nav">
+        <button class="pager" id="pickupPrev" title="上一组">←</button>
+        <button class="pager" id="pickupNext" title="下一组">→</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 板块二：杂志图片网格（仿 POPEYE 首页拼贴） ============ -->
+  <section class="magazine" style="margin-top:30px">
+    <div class="section-title">📰 校园画报 <span class="section-sub">CAMPUS MAGAZINE</span></div>
+    <hr class="section-line">
+    <div class="mag-grid" id="magGrid"></div>
+  </section>
+
+  <!-- ============ 板块三：热门话题探索 ============ -->
+  <section style="margin-top:30px">
+    <div class="section-title">🏷️ 探索话题</div>
+    <hr class="section-line">
+    <div class="topic-explore" id="topicExplore"></div>
+  </section>
+
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<div id="toast-root"></div>
+
+<script src="js/core.js"></script>
+<script src="js/discover.js"></script>
+</body>
+</html>

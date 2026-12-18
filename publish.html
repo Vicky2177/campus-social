@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>发布动态 · campus. 校园生活交友平台</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<main class="wrap" style="padding-top:28px;max-width:820px">
+  <div class="section-title">✏️ 发布动态</div>
+  <hr class="section-line">
+  <div class="card">
+    <form id="publishForm">
+      <div class="field">
+        <label>分享此刻的想法 *</label>
+        <textarea name="content" id="postContent" placeholder="今天发生了什么有趣的事？用 #话题 标记主题吧～" style="min-height:150px" maxlength="500"></textarea>
+        <div class="hint"><span id="charCount">0</span> / 500 字</div>
+      </div>
+
+      <div class="field">
+        <label>添加图片（上传真实照片 或 选择风格贴图）</label>
+        <div class="upload-row">
+          <label class="btn-upload" for="photoInput">📷 上传本地照片</label>
+          <input type="file" id="photoInput" accept="image/*" multiple hidden>
+          <span class="hint" style="margin:0">支持 JPG / PNG / WEBP，自动压缩，最多 3 张</span>
+        </div>
+        <div class="tag-picker" id="imagePicker" style="margin-top:10px"></div>
+        <div class="hint">也可选择下方风格贴图（无照片时替代）</div>
+        <div id="imagePreview" class="post-images" style="margin-top:10px"></div>
+      </div>
+
+      <div class="field">
+        <label>话题标签（可多选，或手动在正文输入 #话题）</label>
+        <div class="tag-picker" id="topicPicker"></div>
+      </div>
+
+      <div class="field">
+        <label>可见范围</label>
+        <select name="visibility">
+          <option value="public">🌐 公开（所有人可见）</option>
+          <option value="friends">💚 仅好友可见</option>
+          <option value="private">🔒 仅自己可见</option>
+        </select>
+      </div>
+
+      <div class="err" id="pubErr"></div>
+      <div style="display:flex;gap:12px;margin-top:8px">
+        <button type="submit" class="btn btn-primary">🚀 发布动态</button>
+        <a href="index.html" class="btn btn-ghost">取消</a>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/core.js"></script>
+<script src="js/publish.js"></script>
+</body>
+</html>
