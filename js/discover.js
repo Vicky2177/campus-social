@@ -7,7 +7,16 @@
   CW.renderFooter();
 
   /* 取可见动态（游客看公开，登录看全部可见） */
-  var posts = CW.visiblePosts(me).slice();
+  var posts = CW.visiblePosts(me).map(function (post) {
+    if (!post.originalId) return post;
+    var root = CW.getPost(post.originalId);
+    var available = root && root.visibility === 'public';
+    var summary = available ? root.content : (root ? '原动态已不再公开' : '原动态已被删除');
+    return Object.assign({}, post, {
+      images: available ? root.images : [],
+      content: '🔁 ' + post.content + ' · ' + summary
+    });
+  });
   /* 精选按互动热度排序 */
   var hot = posts.slice().sort(function (a, b) {
     var sa = a.likes.length * 2 + a.comments.length + a.reposts + a.collects.length;
@@ -91,7 +100,7 @@
 
   /* ================= 板块三：话题探索 ================= */
   var topics = {};
-  CW.getPosts().forEach(function (p) { (p.topics || []).forEach(function (t) { topics[t] = (topics[t] || 0) + 1; }); });
+  CW.visiblePosts(me).forEach(function (p) { (p.topics || []).forEach(function (t) { topics[t] = (topics[t] || 0) + 1; }); });
   var THEME = { '校园日常': '🌸', '摄影打卡': '📷', '校园美食': '🍜', '运动日常': '🏀',
     '学习日常': '📚', '读书笔记': '📖', '编程': '💻', '打卡签到': '📌', '音乐': '🎵' };
   var tarr = Object.keys(topics).sort(function (a, b) { return topics[b] - topics[a]; });

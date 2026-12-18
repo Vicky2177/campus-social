@@ -119,7 +119,7 @@
         (saved ? '<button class="btn btn-ghost btn-sm" style="margin-left:auto" data-remove="' + p.id + '">取消收藏</button>' :
         '<button class="btn btn-ghost btn-sm" style="margin-left:auto" data-edit="' + p.id + '">✏️ 编辑</button>' +
         '<button class="btn btn-ghost btn-sm" data-del="' + p.id + '">🗑️ 删除</button>') + '</div>' +
-        '<div class="post-text">' + txt + '</div>' +
+        '<div class="post-text">' + txt + '</div>' + CW.quoteHTML(p) +
         (p.images && p.images.length ? '<div class="post-images ' + (p.images.length > 1 ? 'two' : 'one') + '">' + p.images.map(function (im) { return CW.coverHTML(im); }).join('') + '</div>' : '') +
         '<div class="post-actions"><a href="detail.html?id=' + p.id + '" class="act" style="cursor:pointer">❤️ ' + p.likes.length + ' · 💬 ' + p.comments.length + ' 查看详情</a></div></article>';
     }).join('') : '<div class="card empty"><p>' + empty + '</p></div>';

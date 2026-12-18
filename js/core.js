@@ -273,11 +273,17 @@
       topics: data.topics || [], visibility: data.visibility || 'public', time: now(),
       likes: [], comments: [], reposts: 0, collects: []
     };
+    if (data.originalId) p.originalId = data.originalId;
+    if (data.parentId) p.parentId = data.parentId;
     database.posts.unshift(p); save(database); return p;
   }
   function deletePost(id, userId) {
     var database = db(); var p = getPost(id);
     if (!p || p.authorId !== userId) return false;
+    [p.originalId, p.parentId].forEach(function (ref) {
+      var source = ref && getPost(ref);
+      if (source) source.reposts = Math.max(0, source.reposts - 1);
+    });
     database.posts = database.posts.filter(function (x) { return x.id !== id; });
     save(database); return true;
   }
@@ -291,7 +297,7 @@
     if (post.visibility === 'public') return true;
     if (!viewer) return false;
     if (post.authorId === viewer.id) return true;
-    if (post.visibility === 'friends') return isFollowing(viewer.id, post.authorId) || isFollowing(post.authorId, viewer.id);
+    if (post.visibility === 'friends') return isFollowing(viewer.id, post.authorId) && isFollowing(post.authorId, viewer.id);
     return false;
   }
   function visiblePosts(viewer) { return getPosts().filter(function (p) { return canSee(p, viewer); }).sort(function (a, b) { return b.time - a.time; }); }
@@ -309,9 +315,27 @@
     if (i >= 0) p.collects.splice(i, 1); else p.collects.push(userId);
     save(database); return i < 0;
   }
-  function repost(postId) {
-    var database = db(); var p = getPost(postId); if (!p) return;
-    p.reposts++; save(database);
+  function repostSource(post) {
+    if (!post || post.visibility !== 'public') return null;
+    var root = post.originalId ? getPost(post.originalId) : post;
+    return root && root.visibility === 'public' ? root : null;
+  }
+
+  function repost(postId, viewerId, text, scope) {
+    var viewer = currentUser();
+    if (!viewer || viewer.id !== viewerId) return '登录账号已变更，请刷新页面';
+    var post = getPost(postId);
+    var root = repostSource(post);
+    if (!root) return '动态已删除或不再公开，无法转发';
+    if (['public', 'friends', 'private'].indexOf(scope) < 0) return '请选择可见范围';
+    // 原动态统计全部转发，转发动态只统计直接转发。与新动态一次写入。
+    root.reposts++;
+    if (post !== root) post.reposts++;
+    createPost({
+      authorId: viewerId, originalId: root.id, parentId: post !== root ? post.id : null,
+      content: text.trim() || '转发动态', visibility: scope
+    });
+    return saveOK() ? '' : '保存失败，请检查浏览器存储空间';
   }
   /* 心情回应：moods = { '❤️': [userId,...], ... }，一人一心情，点同款取消 */
   var MOODS = ['❤️', '😂', '😮', '😢', '🔥', '👏'];
@@ -488,7 +512,7 @@
     getPosts: getPosts, getPost: getPost, createPost: createPost, deletePost: deletePost, updatePost: updatePost,
     visiblePosts: visiblePosts, canSee: canSee, postsByUser: postsByUser, hotPosts: hotPosts, feedFor: feedFor,
     recommendUsers: recommendUsers, search: search,
-    toggleLike: toggleLike, toggleCollect: toggleCollect, repost: repost, addComment: addComment, deleteComment: deleteComment,
+    toggleLike: toggleLike, toggleCollect: toggleCollect, repost: repost, repostSource: repostSource, addComment: addComment, deleteComment: deleteComment,
     MOODS: MOODS, getMoods: getMoods, myMood: myMood, setMood: setMood,
     isFollowing: isFollowing, toggleFollow: toggleFollow,
     doCheckin: doCheckin, checkedToday: checkedToday,
