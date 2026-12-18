@@ -360,17 +360,45 @@
     save(database);
     return added ? mood : '';
   }
-  function addComment(postId, userId, content) {
-    var database = db(); var p = getPost(postId); if (!p) return null;
-    var c = { id: uid('c'), authorId: userId, content: content, time: now() };
-    p.comments.push(c); save(database); return c;
+  function commentPost(postId, userId) {
+    var viewer = currentUser(), post = getPost(postId);
+    return viewer && viewer.id === userId && post && canSee(post, viewer) ? post : null;
   }
+
+  function addComment(postId, userId, content, replyTo) {
+    var database = db(), post = commentPost(postId, userId);
+    content = content.trim();
+    if (!post || !content || content.length > 200) return null;
+    var comment = { id: uid('c'), authorId: userId, content: content, time: now(), likes: [] };
+    if (replyTo) {
+      var parent = post.comments.find(function (item) { return item.id === replyTo; });
+      if (!parent) return null;
+      comment.replyTo = parent.id;
+      comment.threadId = parent.threadId || parent.id;
+    }
+    post.comments.push(comment);
+    return save(database) ? comment : null;
+  }
+
+  function toggleCommentLike(postId, commentId, userId) {
+    var database = db(), post = commentPost(postId, userId);
+    if (!post) return false;
+    var comment = post.comments.find(function (item) { return item.id === commentId; });
+    if (!comment) return false;
+    var likes = comment.likes || [];
+    comment.likes = likes.includes(userId) ? likes.filter(function (id) { return id !== userId; }) : likes.concat(userId);
+    return save(database);
+  }
+
   function deleteComment(postId, commentId, userId) {
-    var database = db(); var p = getPost(postId); if (!p) return false;
-    var c = p.comments.filter(function (x) { return x.id === commentId; })[0];
-    if (!c || c.authorId !== userId) return false;
-    p.comments = p.comments.filter(function (x) { return x.id !== commentId; });
-    save(database); return true;
+    var database = db(), post = commentPost(postId, userId);
+    if (!post) return false;
+    var index = post.comments.findIndex(function (item) {
+      return item.id === commentId && item.authorId === userId;
+    });
+    if (index < 0) return false;
+    post.comments.splice(index, 1);
+    return save(database);
   }
   function isFollowing(me, target) {
     var u = getUser(me); return !!(u && u.following.indexOf(target) >= 0);
@@ -512,7 +540,7 @@
     getPosts: getPosts, getPost: getPost, createPost: createPost, deletePost: deletePost, updatePost: updatePost,
     visiblePosts: visiblePosts, canSee: canSee, postsByUser: postsByUser, hotPosts: hotPosts, feedFor: feedFor,
     recommendUsers: recommendUsers, search: search,
-    toggleLike: toggleLike, toggleCollect: toggleCollect, repost: repost, repostSource: repostSource, addComment: addComment, deleteComment: deleteComment,
+    toggleLike: toggleLike, toggleCollect: toggleCollect, repost: repost, repostSource: repostSource, addComment: addComment, toggleCommentLike: toggleCommentLike, deleteComment: deleteComment,
     MOODS: MOODS, getMoods: getMoods, myMood: myMood, setMood: setMood,
     isFollowing: isFollowing, toggleFollow: toggleFollow,
     doCheckin: doCheckin, checkedToday: checkedToday,
