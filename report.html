@@ -14,7 +14,7 @@
   :root[data-theme='dark'] .report-cover { background: #3a2429; }
   .report-cover:after { content:'✦'; position:absolute; font-size:120px; color:var(--green); opacity:.2; right:6%; top:-20px; transform:rotate(18deg); }
   .report-cover .hero-biglogo { display:inline-block; font-size: clamp(70px,14vw,140px); margin-bottom:14px; }
-  .report-cover h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,44px); margin:10px 0; }
+  .report-cover h1 { font-family:var(--font-cn); font-weight:800; font-size:clamp(26px,5vw,44px); margin:10px 0; }
   .report-cover .sub { font-size:15px; font-weight:700; color:var(--ink-2); }
   .report-meta { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:22px; }
   .report-meta span { background:var(--card); border:2px solid var(--ink); border-radius:999px; padding:6px 16px; font-size:13px; font-weight:700; box-shadow:2px 2px 0 var(--ink); }
@@ -23,7 +23,7 @@
   .report-nav a:hover { background:var(--green); }
   .report-body { max-width:960px; margin:0 auto; padding:36px 20px 60px; }
   .report-section { background:var(--card); border:2.5px solid var(--ink); border-radius:var(--radius); box-shadow:var(--shadow); padding:28px 30px; margin-bottom:26px; }
-  .report-section h2 { font-family:var(--font-display); font-size:26px; margin:0 0 6px; display:flex; align-items:center; gap:12px; }
+  .report-section h2 { font-family:var(--font-cn); font-weight:800; font-size:26px; margin:0 0 6px; display:flex; align-items:center; gap:12px; }
   .report-section h2 .no { background:var(--green); border:2.5px solid var(--ink); border-radius:8px; width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; font-size:18px; transform:rotate(-6deg); }
   .report-section h3 { font-size:17px; margin:22px 0 10px; padding-left:12px; border-left:5px solid var(--rose); font-weight:900; }
   .report-section p { margin:10px 0; color:var(--ink-2); font-size:14.5px; }
@@ -130,8 +130,8 @@
     <p>以荧光绿与樱花粉形成强记忆点，玫红承担所有强调与操作提示，奶油黄作为内容区底色降低视觉疲劳，墨黑描边统一勾勒所有卡片，形成"贴纸拼贴"般的杂志质感。</p>
     <h3>3.2 字体与布局</h3>
     <ul>
-      <li><strong>展示字体：</strong>Dela Gothic One（圆润粗体），用于品牌 LOGO 与区块标题，传达 POP 张力。</li>
-      <li><strong>正文字体：</strong>DM Sans 搭配系统无衬线字体，信息密度高时依然清晰。</li>
+      <li><strong>展示字体：</strong>Dela Gothic One（圆润粗体）仅用于 <code>campus.</code> 等纯英文品牌 LOGO 与数字，传达 POP 张力；中文标题、昵称、日期等统一使用系统中文黑体栈（PingFang SC / 微软雅黑），避免日文字体渲染简体中文出现粗黑块与字形错位。</li>
+      <li><strong>正文字体：</strong>DM Sans 搭配系统中文无衬线字体与彩色 Emoji 字体，信息密度高时依然清晰。</li>
       <li><strong>布局：</strong>顶部粉色导航栏 + 巨型手绘 LOGO 首屏 + 主内容区（左动态流 / 右侧栏）+ 页脚；统一 <code>24px</code> 大圆角与硬边阴影。</li>
     </ul>
     <div class="quote">"设计不是把页面填满，而是让每一个元素都像杂志版面里经过编辑取舍的内容。" —— 本项目设计原则</div>

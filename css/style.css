@@ -24,8 +24,12 @@
   --shadow: 0 6px 0 rgba(20,20,20,0.06), 0 12px 30px rgba(0,0,0,0.06);
   --radius: 24px;
   --radius-sm: 12px;
+  /* 展示字体仅用于纯英文/数字品牌字：Dela Gothic One 是日文字体，遇到简体中文会渲染成粗黑块 */
   --font-display: 'Dela Gothic One', 'Arial Rounded MT Bold', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-body: 'DM Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  /* 中文专用黑体栈，保证中文标题/昵称/数字不落到日文字体上 */
+  --font-cn: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
+  --font-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+  --font-body: 'DM Sans', 'PingFang SC', 'Microsoft YaHei', var(--font-emoji), sans-serif;
 }
 :root[data-theme='dark'] {
   --paper: #1c1c1e;
@@ -149,8 +153,8 @@ img { display: block; max-width: 100%; }
 }
 :root[data-theme='dark'] .info-card { background: var(--card); }
 .info-card h3 { margin: 0 0 10px; font-size: 14px; color: var(--rose); font-weight: 900; letter-spacing: 1px; }
-.info-date { font-family: var(--font-display); font-size: 26px; color: var(--ink); line-height: 1.2; }
-.info-clock { font-family: var(--font-display); font-size: 22px; color: var(--rose); margin-top: 4px; }
+.info-date { font-family: var(--font-cn); font-size: 26px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+.info-clock { font-family: var(--font-cn); font-size: 22px; font-weight: 800; color: var(--rose); margin-top: 4px; }
 .info-hr { border: none; border-top: 2px dashed var(--rose); margin: 14px 0; }
 .info-list { list-style: none; padding: 0; margin: 0; font-size: 13px; font-weight: 600; }
 .info-list li { padding: 5px 0; border-bottom: 1px solid var(--line); display: flex; gap: 8px; }
@@ -163,7 +167,7 @@ img { display: block; max-width: 100%; }
 }
 .section-title {
   display: flex; align-items: center; gap: 12px; margin: 30px 0 18px;
-  font-family: var(--font-display); font-size: 24px; letter-spacing: -.5px;
+  font-family: var(--font-cn); font-size: 24px; font-weight: 800; letter-spacing: 0;
 }
 .section-title:before { content: ''; width: 14px; height: 14px; background: var(--green); border: 2.5px solid var(--ink); border-radius: 4px; transform: rotate(12deg); }
 .section-line { border: none; border-top: 2px solid var(--rose); margin: 0 0 18px; }
@@ -242,7 +246,7 @@ img { display: block; max-width: 100%; }
 
 /* ---------- 侧栏小组件 ---------- */
 .side-card { background: var(--card); border: 2.5px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; margin-bottom: 22px; }
-.side-title { font-family: var(--font-display); font-size: 18px; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+.side-title { font-family: var(--font-cn); font-size: 18px; font-weight: 800; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
 .mini-user { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .mini-user:last-child { border-bottom: none; }
 .mini-user .meta { flex: 1; min-width: 0; }
@@ -289,7 +293,7 @@ img { display: block; max-width: 100%; }
 .blind-idle p { font-size: 12px; color: var(--ink-2); font-weight: 700; line-height: 1.6; margin: 6px 0 12px; }
 .blind-result { text-align: center; animation: moodPop .28s ease-out; }
 .blind-avatar .avatar { margin: 0 auto; box-shadow: 3px 3px 0 var(--ink); }
-.blind-name { font-family: var(--font-display); font-size: 19px; margin-top: 8px; }
+.blind-name { font-family: var(--font-cn); font-size: 19px; font-weight: 800; margin-top: 8px; }
 .blind-meta { font-size: 11px; color: var(--ink-3); font-weight: 700; margin-top: 2px; }
 .blind-shared { display: inline-block; margin-top: 8px; background: var(--green); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800; }
 .blind-btns { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
@@ -323,7 +327,7 @@ img { display: block; max-width: 100%; }
   box-shadow: 8px 8px 0 var(--ink); padding: 34px; width: 100%; max-width: 460px;
 }
 .auth-card.wide { max-width: 620px; }
-.auth-title { font-family: 'PingFang SC', 'Microsoft YaHei', var(--font-body); font-weight: 900; font-size: 34px; margin: 0 0 6px; letter-spacing: 0; }
+.auth-title { font-family: var(--font-cn); font-weight: 800; font-size: 34px; margin: 0 0 6px; letter-spacing: 0; }
 .auth-title .brand-dot { margin-left: 2px; vertical-align: baseline; }
 .auth-sub { color: var(--ink-3); font-size: 13px; margin: 0 0 24px; }
 .field { margin-bottom: 16px; }
@@ -373,12 +377,12 @@ img { display: block; max-width: 100%; }
 .profile-head:after { content: ''; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; background: var(--green); border-radius: 50%; border: 3px solid var(--ink); opacity: .45; }
 .profile-main { display: flex; align-items: center; gap: 18px; position: relative; z-index: 1; flex-wrap: wrap; }
 .profile-main .avatar { width: 92px; height: 92px; font-size: 50px; box-shadow: 4px 4px 0 var(--ink); }
-.profile-name { font-family: var(--font-display); font-size: 30px; margin: 0; }
+.profile-name { font-family: var(--font-cn); font-size: 30px; font-weight: 800; margin: 0; letter-spacing: 0; }
 .profile-sid { font-size: 12px; color: var(--ink-3); font-weight: 700; }
 .profile-bio { margin-top: 12px; position: relative; z-index: 1; font-size: 14px; max-width: 620px; }
 .profile-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; position: relative; z-index: 1; }
 .profile-stat { display: flex; gap: 26px; margin-top: 20px; position: relative; z-index: 1; flex-wrap: wrap; }
-.stat b { font-family: var(--font-display); font-size: 24px; display: block; }
+.stat b { font-family: var(--font-cn); font-size: 24px; font-weight: 900; display: block; letter-spacing: 0; }
 .stat span { font-size: 12px; color: var(--ink-3); font-weight: 700; }
 .profile-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; position: relative; z-index: 1; }
 .photo-wall { display: grid; grid-template-columns: repeat(auto-fill,minmax(90px,1fr)); gap: 8px; margin-top: 12px; }
@@ -462,7 +466,7 @@ img { display: block; max-width: 100%; }
 .pickup-tab {
   position: absolute; top: -2px; left: 26px; transform: translateY(-52%);
   background: var(--paper); border: 2.5px solid var(--ink); border-bottom: none;
-  border-radius: 12px 12px 0 0; padding: 7px 18px; font-family: var(--font-display);
+  border-radius: 12px 12px 0 0; padding: 7px 18px; font-family: var(--font-cn); font-weight: 800;
   font-size: 13px; color: var(--ink); box-shadow: 0 -2px 0 rgba(0,0,0,.03);
 }
 :root[data-theme='dark'] .pickup-tab { background: var(--card); color: var(--ink); }
@@ -534,7 +538,7 @@ img { display: block; max-width: 100%; }
 .topic-tile:nth-child(3n+3) { background: var(--cream); }
 .topic-tile:hover { transform: translate(-2px,-2px); box-shadow: 5px 5px 0 var(--ink); }
 .topic-emoji { font-size: 30px; }
-.topic-name { font-family: var(--font-display); font-size: 16px; }
+.topic-name { font-family: var(--font-cn); font-size: 16px; font-weight: 800; }
 .topic-count { font-size: 11px; color: var(--ink-3); font-weight: 700; }
 
 @media (max-width: 900px) {
