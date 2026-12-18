@@ -73,13 +73,14 @@
       avatar: selectedAvatar, avatarColor: CW.avatarColor(sid),
       bio: f.bio.value.trim(), tags: selectedTags
     });
+    if (!CW.saveOK()) return CW.toast('注册未保存，请检查本地存储空间', 'warn');
     if (!CW.setSession(user.id)) {
       setErr('studentId', '登录状态保存失败：浏览器存储不可用，请检查隐私设置');
       CW.toast('注册成功但登录状态保存失败', 'warn');
       return;
     }
     CW.toast('注册成功，欢迎加入 campus. 🎉');
-    setTimeout(function () { location.replace('index.html'); }, 700);
+    CW.issueRecovery(user.id, function () { location.replace('index.html'); });
     } catch (err) {
       setErr('studentId', '注册异常，请点击登录页的「重置演示数据」后重试');
       CW.toast('注册异常，请重置演示数据', 'warn');

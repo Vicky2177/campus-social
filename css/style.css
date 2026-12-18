@@ -681,3 +681,9 @@ a.repost-card:hover { box-shadow: 3px 3px var(--green); }
 .chat small { font-size: 11px; color: var(--ink-3); }
 .chat .emoji-pick { margin: 0; }
 .chat #compose textarea { min-height: 66px; }
+.recovery { margin: auto; color: var(--ink); width: min(92vw, 430px); max-height: 90vh; overflow-y: auto; }
+.recovery::backdrop { background: #0006; }
+.recovery h2 { margin: 0 0 14px; }
+.recovery p { font-size: 14px; line-height: 1.6; }
+.recovery code { display: block; margin-bottom: 18px; padding: 12px; background: var(--paper); border: 2px dashed; border-radius: 12px; font-size: 16px; overflow-wrap: anywhere; user-select: all; }
+.recovery .err { margin-bottom: 12px; }
