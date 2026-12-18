@@ -27,7 +27,7 @@
   /* 展示字体仅用于纯英文/数字品牌字：Dela Gothic One 是日文字体，遇到简体中文会渲染成粗黑块 */
   --font-display: 'Dela Gothic One', 'Arial Rounded MT Bold', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   /* 中文专用黑体栈，保证中文标题/昵称/数字不落到日文字体上 */
-  --font-cn: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
+  --font-cn: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
   --font-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
   --font-body: 'DM Sans', 'PingFang SC', 'Microsoft YaHei', var(--font-emoji), sans-serif;
 }
@@ -48,7 +48,7 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--bg);
-  line-height: 1.6; -webkit-font-smoothing: antialiased;
+  line-height: 1.6; -webkit-font-smoothing: antialiased; font-synthesis: none;
   transition: background .3s, color .3s;
 }
 a { color: inherit; text-decoration: none; }
@@ -549,4 +549,21 @@ img { display: block; max-width: 100%; }
 @media (max-width: 560px) {
   .pickup-track { grid-template-columns: repeat(1, 1fr); }
   .mag-grid { grid-template-columns: 1fr; }
+}
+
+
+/* ============================================================
+ * 中文文本规范：统一中文黑体栈 + 常规字重，禁止合成加粗
+ * 解决中文在日文字体 / 900 字重下被渲染成挤压黑块的问题
+ * 纯英文品牌字（campus.）与纯数字排名不受影响
+ * ============================================================ */
+.section-title, .side-title, .blind-name, .profile-name, .stat b,
+.info-date, .info-clock, .topic-name, .pickup-tab, .auth-title,
+.info-card h3, .post-author, .comment-name, .comment-author,
+.mini-user .name, .pickup-title, .pickup-cat, .section-sub,
+.mag-sticker, .mag-caption, .table th {
+  font-family: var(--font-cn);
+  font-weight: 700;
+  font-synthesis: none;
+  letter-spacing: normal;
 }
