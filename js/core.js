@@ -9,12 +9,19 @@
   var KEY = 'campusweb_db_v2';
   var OLD_KEY = 'campusweb_db_v1';
   var SESSION_KEY = 'campusweb_session';
+  var LANG_KEY = 'campusweb_lang';
 
   /* ---------- 工具 ---------- */
   function uid(prefix) {
     return (prefix || 'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
   function now() { return Date.now(); }
+  /* 本地日期键 YYYY-MM-DD（避免 UTC 换算导致凌晨签到算到前一天） */
+  function dateKey(d) {
+    var x = d || new Date();
+    return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate());
+  }
+  function todayKey() { return dateKey(new Date()); }
   function esc(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -537,14 +544,32 @@
     var posts = getPosts().filter(function (p) { return (p.content + p.topics.join('')).toLowerCase().indexOf(kw) >= 0 && p.visibility === 'public'; });
     return { users: users, posts: posts };
   }
+  function checkinsOf(userId) {
+    return db().checkins.filter(function (c) { return c.userId === userId; })
+      .map(function (c) { return c.date; }).sort();
+  }
+  function checkinStats(userId) {
+    var dates = checkinsOf(userId);
+    var set = {};
+    dates.forEach(function (d) { set[d] = true; });
+    var nowD = new Date();
+    var monthPrefix = nowD.getFullYear() + '-' + pad(nowD.getMonth() + 1) + '-';
+    var monthCount = dates.filter(function (d) { return d.indexOf(monthPrefix) === 0; }).length;
+    /* 连续签到：今天未签则从昨天起往前逐日回溯 */
+    var streak = 0;
+    var cur = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate());
+    if (!set[dateKey(cur)]) cur.setDate(cur.getDate() - 1);
+    while (set[dateKey(cur)]) { streak++; cur.setDate(cur.getDate() - 1); }
+    return { today: !!set[todayKey()], monthCount: monthCount, streak: streak, total: dates.length, dates: set, todayKey: todayKey() };
+  }
   function doCheckin(userId) {
-    var database = db(); var today = new Date().toISOString().slice(0, 10);
+    var database = db(); var today = todayKey();
     var exists = database.checkins.some(function (c) { return c.userId === userId && c.date === today; });
     if (exists) return false;
     database.checkins.push({ userId: userId, date: today }); save(database); return true;
   }
   function checkedToday(userId) {
-    var today = new Date().toISOString().slice(0, 10);
+    var today = todayKey();
     return db().checkins.some(function (c) { return c.userId === userId && c.date === today; });
   }
 
@@ -595,43 +620,108 @@
     return true;
   }
 
+  /* ---------- 中英文双语（导航区） ---------- */
+  var I18N = {
+    zh: {
+      brandSub: '校园生活交友平台',
+      home: '首页', discover: '发现', publish: '发布动态', profile: '我的主页',
+      messages: '消息', admin: '管理后台', login: '登录', register: '免费注册', logout: '退出',
+      searchPlaceholder: '搜索同学或动态', searchLabel: '搜索同学或动态',
+      footerTagline: '校园生活交友平台 · 记录你的大学时光',
+      about: '关于我们', privacy: '隐私政策', contact: '联系我们',
+      footerCopy: '© 2026 Campus Web · 课程设计作品',
+      enterKeyword: '请输入搜索关键词',
+      logoutConfirm: '确定退出登录吗？',
+      langTip: 'Switch to English',
+      checkinTitle: '签到日历', checkinBtn: '今日签到', checkedBtn: '今日已签到',
+      checkinMonthDays: '本月签到', checkinStreak: '连续签到', checkinTotal: '累计签到',
+      checkinDone: '打卡成功！连续努力中 🔥', checkinAgain: '今天已经打过卡啦',
+      weekdays: ['日', '一', '二', '三', '四', '五', '六'],
+      monthFmt: function (y, m) { return y + '年' + (m + 1) + '月'; }
+    },
+    en: {
+      brandSub: 'CAMPUS LIFE & SOCIAL',
+      home: 'Home', discover: 'Discover', publish: 'Post', profile: 'My Profile',
+      messages: 'Messages', admin: 'Admin', login: 'Log in', register: 'Sign up', logout: 'Log out',
+      searchPlaceholder: 'Search students or posts', searchLabel: 'Search students or posts',
+      footerTagline: 'Campus Life & Social · Record your college days',
+      about: 'About', privacy: 'Privacy', contact: 'Contact',
+      footerCopy: '© 2026 Campus Web · Course Project',
+      enterKeyword: 'Please enter a keyword',
+      logoutConfirm: 'Log out of your account?',
+      langTip: '切换为中文',
+      checkinTitle: 'Check-in Calendar', checkinBtn: 'Check in', checkedBtn: 'Checked in',
+      checkinMonthDays: 'This month', checkinStreak: 'Streak', checkinTotal: 'Total',
+      checkinDone: 'Checked in! Keep it going 🔥', checkinAgain: 'Already checked in today',
+      weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      monthFmt: function (y, m) {
+        var names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        return names[m] + ' ' + y;
+      }
+    }
+  };
+  function getLang() { try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'zh'; } catch (e) { return 'zh'; } }
+  function setLang(lang) {
+    var l = lang === 'en' ? 'en' : 'zh';
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    document.documentElement.setAttribute('lang', l === 'en' ? 'en' : 'zh-CN');
+    document.dispatchEvent(new CustomEvent('cw:langchange', { detail: { lang: l } }));
+    return l;
+  }
+  function t(key) {
+    var dict = I18N[getLang()] || I18N.zh;
+    return dict[key] != null ? dict[key] : (I18N.zh[key] != null ? I18N.zh[key] : key);
+  }
+  document.documentElement.setAttribute('lang', getLang() === 'en' ? 'en' : 'zh-CN');
+
   /* 动态导航渲染：pages 传入当前页标识 */
   function renderHeader(active) {
     var u = currentUser();
     var host = document.getElementById('site-header'); if (!host) return;
     var nav = [
-      { key: 'home', text: '首页', href: 'index.html' },
-      { key: 'explore', text: '发现', href: 'discover.html' },
-      { key: 'publish', text: '发布动态', href: 'publish.html' },
-      { key: 'profile', text: '我的主页', href: 'profile.html' }
+      { key: 'home', text: t('home'), href: 'index.html' },
+      { key: 'explore', text: t('discover'), href: 'discover.html' },
+      { key: 'publish', text: t('publish'), href: 'publish.html' },
+      { key: 'profile', text: t('profile'), href: 'profile.html' }
     ];
     if (u) {
       var count = unreadCount();
-      nav.push({ key: 'messages', text: '消息' + (count ? ' <b class="unread">' + count + '</b>' : ''), href: 'messages.html' });
+      nav.push({ key: 'messages', text: t('messages') + (count ? ' <b class="unread">' + count + '</b>' : ''), href: 'messages.html' });
     }
-    if (u && u.role === 'admin') nav.push({ key: 'admin', text: '管理后台', href: 'admin.html' });
+    if (u && u.role === 'admin') nav.push({ key: 'admin', text: t('admin'), href: 'admin.html' });
     var links = nav.map(function (n) {
       return '<a href="' + n.href + '" class="nav-link' + (active === n.key ? ' active' : '') + '">' + n.text + '</a>';
     }).join('');
+    var lang = getLang();
+    var langBtn = '<button type="button" class="lang-switch" id="btnLang" title="' + esc(t('langTip')) + '" aria-label="Language">' +
+      '<span class="lang-opt' + (lang === 'zh' ? ' active' : '') + '">中</span><span class="lang-sep">/</span>' +
+      '<span class="lang-opt' + (lang === 'en' ? ' active' : '') + '">EN</span></button>';
     var userArea = u
-      ? '<div class="user-area">' + avatarHTML(u, 38) + '<a href="profile.html" class="nav-user">' + esc(u.nickname) + '</a><button class="btn-logout" id="btnLogout">退出</button></div>'
-      : '<div class="user-area"><a href="login.html" class="nav-link">登录</a><a href="register.html" class="btn btn-primary btn-sm">免费注册</a></div>';
+      ? '<div class="user-area">' + avatarHTML(u, 38) + '<a href="profile.html" class="nav-user">' + esc(u.nickname) + '</a><button class="btn-logout" id="btnLogout">' + t('logout') + '</button></div>'
+      : '<div class="user-area"><a href="login.html" class="nav-link">' + t('login') + '</a><a href="register.html" class="btn btn-primary btn-sm">' + t('register') + '</a></div>';
     var kw = location.hash.indexOf('#search=') === 0 ? decodeURIComponent(location.hash.slice(8)) : '';
     var searchBox =
       '<form class="header-search" id="headerSearch" role="search">' +
-      '<input id="headerSearchInput" type="search" value="' + esc(kw) + '" placeholder="搜索同学或动态" aria-label="搜索同学或动态">' +
-      '<button type="submit" aria-label="搜索">🔍</button></form>';
+      '<input id="headerSearchInput" type="search" value="' + esc(kw) + '" placeholder="' + esc(t('searchPlaceholder')) + '" aria-label="' + esc(t('searchLabel')) + '">' +
+      '<button type="submit" aria-label="Search">🔍</button></form>';
     host.innerHTML =
-      '<div class="brand"><a href="index.html"><span class="brand-bubble">campus</span><span class="brand-dot">.</span></a><span class="brand-sub">校园生活交友平台</span></div>' +
+      '<div class="brand"><a href="index.html"><span class="brand-bubble">campus</span><span class="brand-dot">.</span></a><span class="brand-sub">' + esc(t('brandSub')) + '</span></div>' +
       searchBox +
       '<nav class="main-nav">' + links + '</nav>' +
+      langBtn +
       userArea;
     applyTheme();
+    var langSwitch = document.getElementById('btnLang');
+    if (langSwitch) langSwitch.onclick = function () {
+      setLang(getLang() === 'zh' ? 'en' : 'zh');
+      renderHeader(active);
+      renderFooter();
+    };
     var searchForm = document.getElementById('headerSearch');
     if (searchForm) searchForm.onsubmit = function (event) {
       event.preventDefault();
       var word = document.getElementById('headerSearchInput').value.trim();
-      if (!word) { toast('请输入搜索关键词', 'warn'); return; }
+      if (!word) { toast(t('enterKeyword'), 'warn'); return; }
       var target = 'index.html#search=' + encodeURIComponent(word);
       if (location.pathname.split('/').pop() === 'index.html' && location.hash === '#search=' + encodeURIComponent(word)) {
         window.dispatchEvent(new Event('hashchange'));
@@ -639,12 +729,14 @@
     };
     var logout = document.getElementById('btnLogout');
     if (logout) logout.onclick = function () {
-      confirmBox('确定退出登录吗？', function () { setSession(null); location.href = 'index.html'; });
+      confirmBox(t('logoutConfirm'), function () { setSession(null); location.href = 'index.html'; });
     };
   }
   function renderFooter() {
     var host = document.getElementById('site-footer'); if (!host) return;
-    host.innerHTML = '<div class="footer-inner"><span class="footer-logo">campus<span class="brand-dot">.</span></span><span>校园生活交友平台 · 记录你的大学时光</span><span class="footer-links"><a href="#">关于我们</a><a href="#">隐私政策</a><a href="#">联系我们</a></span><span>© 2026 Campus Web · 课程设计作品</span></div>';
+    host.innerHTML = '<div class="footer-inner"><span class="footer-logo">campus<span class="brand-dot">.</span></span><span>' + esc(t('footerTagline')) + '</span>' +
+      '<span class="footer-links"><a href="#">' + t('about') + '</a><a href="#">' + t('privacy') + '</a><a href="#">' + t('contact') + '</a></span>' +
+      '<span>' + t('footerCopy') + '</span></div>';
   }
 
   /* ---------- 导出 ---------- */
@@ -652,6 +744,7 @@
     conversations: conversations, sendMessage: sendMessage, readChat: readChat, unreadChatCount: unreadChatCount,
     notices: notices, markNotices: markNotices, unreadCount: unreadCount,
     KEY: KEY, uid: uid, now: now, esc: esc, fmtTime: fmtTime, fmtFull: fmtFull, qs: qs, qsa: qsa,
+    dateKey: dateKey, todayKey: todayKey, getLang: getLang, setLang: setLang, t: t,
     avatarHTML: avatarHTML, avatarColor: avatarColor, coverHTML: coverHTML,
     db: db, save: save, saveOK: saveOK, resetAll: resetAll,
     getSession: getSession, setSession: setSession, currentUser: currentUser, isAdmin: isAdmin,
@@ -663,7 +756,7 @@
     toggleLike: toggleLike, toggleCollect: toggleCollect, repost: repost, repostSource: repostSource, addComment: addComment, toggleCommentLike: toggleCommentLike, deleteComment: deleteComment,
     MOODS: MOODS, getMoods: getMoods, myMood: myMood, setMood: setMood,
     isFollowing: isFollowing, toggleFollow: toggleFollow,
-    doCheckin: doCheckin, checkedToday: checkedToday,
+    doCheckin: doCheckin, checkedToday: checkedToday, checkinsOf: checkinsOf, checkinStats: checkinStats,
     toast: toast, confirmBox: confirmBox, applyTheme: applyTheme, requireLogin: requireLogin,
     renderHeader: renderHeader, renderFooter: renderFooter
   };

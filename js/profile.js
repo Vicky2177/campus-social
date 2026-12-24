@@ -18,6 +18,8 @@
     var checked = CW.checkedToday(me.id);
     CW.qs('#profileBox').innerHTML =
       '<div class="profile-head">' +
+        '<div class="profile-info">' +
+        '<div class="profile-details">' +
         '<div class="profile-main">' + CW.avatarHTML(me, 92) +
           '<div><h1 class="profile-name">' + esc(me.nickname) + '</h1><div class="profile-sid">学号：' + esc(me.studentId) + ' · ' + (me.role === 'admin' ? '管理员' : '在校学生') + '</div></div>' +
         '</div>' +
@@ -35,6 +37,9 @@
           '<button class="btn ' + (checked ? 'btn-ghost' : 'btn-rose') + '" id="btnCheckin">' + (checked ? '✅ 今日已签到' : '📌 打卡签到') + '</button>' +
           '<a href="publish.html" class="btn">➕ 发布动态</a>' +
         '</div>' +
+        '</div>' +
+        '<div class="profile-calendar" id="profileCalendar"></div>' +
+        '</div>' +
       '</div>' +
       '<div class="card" style="margin-top:22px"><h3 class="side-title">🖼️ 相册墙</h3>' +
         (function () {
@@ -46,11 +51,61 @@
       '</div>';
 
     CW.qs('#btnEdit').onclick = openEdit;
-    CW.qs('#btnCheckin').onclick = function () {
-      if (CW.doCheckin(me.id)) { CW.toast('打卡成功！连续努力中 🔥'); renderProfile(); }
-      else CW.toast('今天已经打过卡啦', 'warn');
+    CW.qs('#btnCheckin').onclick = function () { doCheckinAction(); };
+    renderCalendar();
+  }
+
+  function doCheckinAction() {
+    if (CW.doCheckin(me.id)) { CW.toast(CW.t('checkinDone')); renderProfile(); }
+    else CW.toast(CW.t('checkinAgain'), 'warn');
+  }
+
+  /* ---------- 右侧签到日历 ---------- */
+  var nowDate = new Date();
+  var calYear = nowDate.getFullYear(), calMonth = nowDate.getMonth();
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function renderCalendar() {
+    var host = CW.qs('#profileCalendar'); if (!host) return;
+    var stats = CW.checkinStats(me.id);
+    var weekdays = CW.t('weekdays');
+    var today = CW.todayKey();
+    var first = new Date(calYear, calMonth, 1);
+    var startDay = first.getDay();
+    var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    var prefix = calYear + '-' + pad2(calMonth + 1) + '-';
+    var isCurrentMonth = calYear === nowDate.getFullYear() && calMonth === nowDate.getMonth();
+    var cells = '';
+    for (var i = 0; i < startDay; i++) cells += '<span class="cal-cell empty"></span>';
+    for (var d = 1; d <= daysInMonth; d++) {
+      var key = prefix + pad2(d);
+      var isDone = !!stats.dates[key];
+      var isToday = key === today;
+      var isFuture = key > today;
+      cells += '<span class="cal-cell' + (isDone ? ' done' : '') + (isToday ? ' today' : '') + (isFuture ? ' future' : '') + '" title="' + key + '">' +
+        '<i>' + d + '</i>' + (isDone ? '<em>✓</em>' : '') + '</span>';
+    }
+    host.innerHTML =
+      '<div class="checkin-card">' +
+        '<div class="cal-head">' +
+          '<button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">‹</button>' +
+          '<strong>' + CW.t('monthFmt')(calYear, calMonth) + '</strong>' +
+          '<button type="button" class="cal-nav" id="calNext" aria-label="Next month"' + (isCurrentMonth ? ' disabled' : '') + '>›</button>' +
+        '</div>' +
+        '<div class="cal-week">' + weekdays.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>' +
+        '<div class="cal-grid">' + cells + '</div>' +
+      '</div>';
+    CW.qs('#calPrev').onclick = function () {
+      calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    };
+    CW.qs('#calNext').onclick = function () {
+      if (calYear === nowDate.getFullYear() && calMonth === nowDate.getMonth()) return;
+      calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
     };
   }
+  document.addEventListener('cw:langchange', renderCalendar);
 
   function openEdit() {
     editAvatar = me.avatar; editTags = me.tags.slice();
