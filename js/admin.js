@@ -20,6 +20,7 @@
       var roleBadge = u.role === 'admin' ? '<span class="badge badge-admin">管理员</span>' : '<span class="badge">学生</span>';
       var statusBadge = u.status === 'banned' ? '<span class="badge badge-ban">已封禁</span>' : '<span class="badge badge-ok">正常</span>';
       var ops = u.role === 'admin' ? '<span style="color:var(--ink-3)">—</span>' :
+        '<button class="btn btn-ghost btn-sm" data-recovery="' + u.id + '">补发恢复码</button> ' +
         '<button class="btn btn-ghost btn-sm" data-reset="' + u.id + '">重置资料</button> ' +
         '<button class="btn ' + (u.status === 'banned' ? 'btn-ghost' : 'btn-danger') + ' btn-sm" data-ban="' + u.id + '">' + (u.status === 'banned' ? '解封' : '封禁') + '</button>';
       return '<tr>' +

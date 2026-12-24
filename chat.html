@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>私信 · campus.</title>
+<link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body>
+<header id="site-header" class="site-header"></header>
+<main class="wrap inbox">
+  <section class="card chat">
+    <div class="inbox-title"><a href="messages.html#chats">← 私信列表</a><a id="peer"></a></div>
+    <div id="history" role="log" aria-label="聊天记录"></div>
+    <form id="compose">
+      <div class="field"><textarea aria-label="私信内容" rows="2" maxlength="500" placeholder="输入私信，Enter 发送，Shift + Enter 换行"></textarea></div>
+      <div class="inbox-title"><div class="emoji-pick"></div><button class="btn btn-primary">发送</button></div>
+    </form>
+    <small>课堂演示 · 聊天记录仅保存在当前浏览器</small>
+  </section>
+</main>
+<footer id="site-footer" class="site-footer"></footer>
+<script src="js/core.js"></script>
+<script src="js/chat.js"></script>
+</body>
+</html>

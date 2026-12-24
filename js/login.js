@@ -84,14 +84,7 @@
     var forgot = document.getElementById('forgotPwd');
     if (forgot) forgot.onclick = function (e) {
       e.preventDefault();
-      var sid = prompt('请输入注册时的学号，我们将重置密码并提示：');
-      if (!sid) return;
-      var u = CW.getUserByStudent(sid);
-      if (!u) return CW.toast('未找到该学号对应的账号', 'warn');
-      CW.updateUser(u.id, { password: '123456' });
-      CW.confirmBox('已将该账号密码重置为 123456，是否返回登录？', function () {
-        var p = document.getElementById('loginPwd'); if (p) p.value = '';
-      });
+      CW.recoverPassword();
     };
   } catch (e) {}
 

@@ -657,6 +657,37 @@ a.repost-card:hover { box-shadow: 3px 3px var(--green); }
 .scope-dialog .modal-actions { margin-top: 20px; }
 .scope-dialog [role=alert] { color: var(--rose); }
 
+/* 消息中心 */
+.unread { display: inline-block; background: #c40047; color: white; font-size: 11px; padding: 2px 6px; border-radius: 30px; }
+.inbox { max-width: 860px; padding-top: 16px; }
+.inbox-tabs, .inbox-title, .inbox-row { display: flex; gap: 12px; align-items: center; }
+.inbox-tabs { flex-wrap: wrap; margin-bottom: 18px; gap: 8px; }
+.inbox-tabs a { border-radius: 20px; padding: 8px 14px; font-weight: 700; }
+.inbox-tabs .selected { background: var(--green); color: #181818; box-shadow: 2px 2px var(--ink); border: 2px solid; }
+.inbox-title { justify-content: space-between; flex-wrap: wrap; padding-bottom: 12px; }
+.inbox-row { border-top: 1px dashed var(--ink-3); padding: 18px 0; font-size: 14px; }
+.inbox-row:hover strong { color: var(--rose); }
+.inbox-row > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.inbox-row p { margin: 4px 0 0; color: var(--ink-3); }
+.inbox-row small { max-width: 72px; text-align: right; }
+.inbox button:disabled { opacity: .55; cursor: default; }
+.comment:target { outline: 2px solid var(--rose); border-radius: 12px; scroll-margin-top: 130px; }
+.chat #history { height: clamp(220px, 46vh, 560px); overflow-y: auto; border-block: 1px dashed var(--ink-3); padding: 16px 0; margin-bottom: 16px; }
+.bubble-row { display: flex; gap: 10px; margin: 10px 0; }
+.bubble-row.mine { flex-direction: row-reverse; text-align: right; }
+.bubble { border-radius: 4px 20px 20px; background: var(--paper); border: 2px solid var(--ink); padding: 10px 14px; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; }
+.mine .bubble { border-radius: 20px 4px 20px 20px; background: var(--green); color: #181818; }
+.bubble-row > div { max-width: 75%; }
+.chat small { font-size: 11px; color: var(--ink-3); }
+.chat .emoji-pick { margin: 0; }
+.chat #compose textarea { min-height: 66px; }
+.recovery { margin: auto; color: var(--ink); width: min(92vw, 430px); max-height: 90vh; overflow-y: auto; }
+.recovery::backdrop { background: #0006; }
+.recovery h2 { margin: 0 0 14px; }
+.recovery p { font-size: 14px; line-height: 1.6; }
+.recovery code { display: block; margin-bottom: 18px; padding: 12px; background: var(--paper); border: 2px dashed; border-radius: 12px; font-size: 16px; overflow-wrap: anywhere; user-select: all; }
+.recovery .err { margin-bottom: 12px; }
+
 /* 顶部搜索与搜索结果 */
 .header-search { display: flex; align-items: center; gap: 4px; }
 .header-search input {

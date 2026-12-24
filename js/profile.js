@@ -30,6 +30,7 @@
           '<div class="stat"><b>' + CW.fmtTime(me.lastActive) + '</b><span>最近活跃</span></div>' +
         '</div>' +
         '<div class="profile-actions">' +
+          (me.role === 'admin' ? '' : '<button class="btn" data-recovery="' + esc(me.id) + '">生成恢复码</button>') +
           '<button class="btn btn-primary" id="btnEdit">✏️ 编辑资料</button>' +
           '<button class="btn ' + (checked ? 'btn-ghost' : 'btn-rose') + '" id="btnCheckin">' + (checked ? '✅ 今日已签到' : '📌 打卡签到') + '</button>' +
           '<a href="publish.html" class="btn">➕ 发布动态</a>' +
