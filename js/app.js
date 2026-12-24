@@ -126,10 +126,13 @@
     if (act === 'mood') {
       if (!CW.requireLogin()) return;
       var panel = CW.qs('.mood-picker', card);
-      CW.qsa('.mood-picker', CW.qs('#feedList')).forEach(function (p) { if (p !== panel) p.style.display = 'none'; });
       if (!panel) return;
-      CW.qsa('.mood-picker', CW.qs('#feedList')).forEach(function (p) { p.hidden = true; });
-      panel.hidden = !panel.hidden;
+      var shouldOpen = panel.hidden;
+      CW.qsa('.mood-picker', CW.qs('#feedList')).forEach(function (p) {
+        p.hidden = true;
+        p.style.display = '';
+      });
+      panel.hidden = !shouldOpen;
       return;
     }
 
