@@ -244,13 +244,37 @@
   if (me && CW.getUser(me.id).theme === 'dark') CW.qs('#themeToggle').textContent = '☀️';
 
   /* ---- 搜索（URL hash） ---- */
-  if (location.hash.indexOf('#search=') === 0) {
-    var kw = decodeURIComponent(location.hash.slice(8));
+  function renderSearch() {
+    var old = document.getElementById('searchResult');
+    if (old) old.remove();
+    var input = document.getElementById('headerSearchInput');
+    if (location.hash.indexOf('#search=') !== 0) { if (input) input.value = ''; return; }
+    var kw = decodeURIComponent(location.hash.slice(8)).trim();
+    if (!kw) return;
+    if (input) input.value = kw;
     var r = CW.search(kw);
+    var users = r.users.map(function (u) {
+      return '<a class="tag-chip search-user" href="user.html?id=' + encodeURIComponent(u.id) + '">' +
+        CW.avatarHTML(u, 26) + ' ' + esc(u.nickname) + '</a>';
+    }).join('') || '<p class="search-empty">没有匹配的同学</p>';
+    var posts = r.posts.map(function (p) {
+      var author = CW.getUser(p.authorId);
+      return '<a class="search-post" href="detail.html?id=' + encodeURIComponent(p.id) + '">' +
+        '<div><b>' + esc(author ? author.nickname : '同学') + '</b>　' +
+        esc(p.content.slice(0, 90)) + (p.content.length > 90 ? '…' : '') + '</div>' +
+        '<small>' + CW.fmtTime(p.time) + ' · ' +
+        CW.postTopics(p).map(function (t) { return '#' + esc(t); }).join(' ') + '</small></a>';
+    }).join('') || '<p class="search-empty">没有匹配的公开动态</p>';
     var box = document.createElement('div');
-    box.className = 'card';
-    box.innerHTML = '<h2 class="section-title">搜索「' + esc(kw) + '」</h2><p>找到 ' + r.users.length + ' 位用户，' + r.posts.length + ' 条动态</p>' +
-      r.users.map(function (u) { return '<a class="tag-chip" style="display:inline-block;margin:4px" href="user.html?id=' + u.id + '">' + CW.avatarHTML(u, 26) + ' ' + esc(u.nickname) + '</a>'; }).join('');
+    box.id = 'searchResult';
+    box.className = 'card search-result';
+    box.innerHTML = '<div class="search-head"><h2 class="section-title">搜索「' + esc(kw) + '」</h2>' +
+      '<a class="btn btn-ghost btn-sm" href="index.html#feedList">清除搜索 ×</a></div>' +
+      '<p>找到' + r.users.length + '位用户，' + r.posts.length + '条公开动态</p>' +
+      '<h3>同学</h3><div class="search-chips">' + users + '</div>' +
+      '<h3>动态</h3><div class="search-posts">' + posts + '</div>';
     CW.qs('#feedList').insertBefore(box, CW.qs('#feedList').firstChild);
   }
+  window.addEventListener('hashchange', renderSearch);
+  renderSearch();
 })();

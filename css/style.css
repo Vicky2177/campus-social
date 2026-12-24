@@ -656,3 +656,33 @@ a.repost-card:hover { box-shadow: 3px 3px var(--green); }
 .scope-dialog small { display: block; margin-top: 3px; color: var(--ink-3); }
 .scope-dialog .modal-actions { margin-top: 20px; }
 .scope-dialog [role=alert] { color: var(--rose); }
+
+/* 顶部搜索与搜索结果 */
+.header-search { display: flex; align-items: center; gap: 4px; }
+.header-search input {
+  width: clamp(130px, 15vw, 210px); padding: 7px 12px;
+  border: 2px solid var(--ink); border-radius: 999px;
+  background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600;
+}
+.header-search input::placeholder { color: var(--ink-3); }
+.header-search button {
+  border: 2px solid var(--ink); border-radius: 999px;
+  background: var(--green); color: var(--ink);
+  padding: 6px 10px; font-size: 13px; line-height: 1; cursor: pointer;
+}
+.header-search button:hover { box-shadow: 2px 2px 0 var(--ink); }
+.search-result { margin-bottom: 18px; }
+.search-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.search-result > p { margin: 6px 0 0; color: var(--ink-3); font-size: 13px; }
+.search-result h3 { font-size: 14px; margin: 16px 0 8px; }
+.search-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.search-user { display: inline-flex; align-items: center; gap: 6px; }
+.search-posts { display: flex; flex-direction: column; gap: 8px; }
+.search-post { display: block; padding: 10px 14px; border: 2px solid var(--ink-3); border-radius: 12px; color: var(--ink); }
+.search-post:hover { border-color: var(--ink); background: var(--paper); box-shadow: 2px 2px 0 var(--green); }
+.search-post small { display: block; margin-top: 4px; color: var(--ink-3); }
+.search-empty { color: var(--ink-3); font-size: 13px; }
+@media (max-width: 640px) {
+  .header-search { order: 2; width: 100%; }
+  .header-search input { flex: 1; width: auto; }
+}

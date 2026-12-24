@@ -532,11 +532,27 @@
     var userArea = u
       ? '<div class="user-area">' + avatarHTML(u, 38) + '<a href="profile.html" class="nav-user">' + esc(u.nickname) + '</a><button class="btn-logout" id="btnLogout">退出</button></div>'
       : '<div class="user-area"><a href="login.html" class="nav-link">登录</a><a href="register.html" class="btn btn-primary btn-sm">免费注册</a></div>';
+    var kw = location.hash.indexOf('#search=') === 0 ? decodeURIComponent(location.hash.slice(8)) : '';
+    var searchBox =
+      '<form class="header-search" id="headerSearch" role="search">' +
+      '<input id="headerSearchInput" type="search" value="' + esc(kw) + '" placeholder="搜索同学或动态" aria-label="搜索同学或动态">' +
+      '<button type="submit" aria-label="搜索">🔍</button></form>';
     host.innerHTML =
       '<div class="brand"><a href="index.html"><span class="brand-bubble">campus</span><span class="brand-dot">.</span></a><span class="brand-sub">校园生活交友平台</span></div>' +
+      searchBox +
       '<nav class="main-nav">' + links + '</nav>' +
       userArea;
     applyTheme();
+    var searchForm = document.getElementById('headerSearch');
+    if (searchForm) searchForm.onsubmit = function (event) {
+      event.preventDefault();
+      var word = document.getElementById('headerSearchInput').value.trim();
+      if (!word) { toast('请输入搜索关键词', 'warn'); return; }
+      var target = 'index.html#search=' + encodeURIComponent(word);
+      if (location.pathname.split('/').pop() === 'index.html' && location.hash === '#search=' + encodeURIComponent(word)) {
+        window.dispatchEvent(new Event('hashchange'));
+      } else location.href = target;
+    };
     var logout = document.getElementById('btnLogout');
     if (logout) logout.onclick = function () {
       confirmBox('确定退出登录吗？', function () { setSession(null); location.href = 'index.html'; });
