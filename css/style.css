@@ -737,7 +737,7 @@ a.repost-card:hover { box-shadow: 3px 3px var(--green); }
 /* ---------- 个人主页粉色板块内：纯日历 ---------- */
 .profile-info { display: flex; gap: 24px; align-items: center; justify-content: flex-start; position: relative; z-index: 1; }
 .profile-details { flex: 1; min-width: 0; }
-.profile-calendar { flex: 0 0 380px; width: 380px; position: relative; z-index: 2; }
+.profile-calendar { flex: 0 0 380px; width: 380px; margin-left: auto; margin-right: -10px; position: relative; z-index: 2; }
 .checkin-card { padding: 10px 14px; background: var(--paper); border: 2.5px solid var(--stroke); border-radius: 12px; box-shadow: 4px 4px 0 var(--stroke); }
 .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
 .cal-head strong { font-family: var(--font-cn); font-size: 15px; font-weight: 700; }
@@ -756,7 +756,7 @@ a.repost-card:hover { box-shadow: 3px 3px var(--green); }
 :root[data-theme='dark'] .cal-cell.done { color: #141414; }
 @media (max-width: 960px) {
   .profile-info { flex-direction: column; align-items: stretch; }
-  .profile-calendar { flex: none; width: 100%; max-width: 380px; }
+  .profile-calendar { flex: none; width: 100%; max-width: 380px; margin-left: 0; margin-right: 0; }
 }
 
 /* ---------- 导航中英文切换 ---------- */
