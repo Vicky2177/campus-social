@@ -747,7 +747,7 @@ a.repost-card:hover { box-shadow: 3px 3px var(--green); }
 .cal-week, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; }
 .cal-week span { font-size: 10px; font-weight: 700; color: var(--ink-3); padding: 2px 0; }
 .cal-cell { position: relative; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 12px; font-weight: 700; border: 2px solid transparent; }
-.cal-cell.empty { visibility: hidden; }
+.cal-cell.empty, .cal-cell.cal-blank { visibility: hidden; padding: 0; height: 24px; }
 .cal-cell.done { background: var(--green); border-color: var(--stroke); box-shadow: 1.5px 1.5px 0 var(--stroke); }
 .cal-cell.done i { font-style: normal; }
 .cal-cell.done em { position: absolute; right: 1px; bottom: -4px; font-style: normal; font-size: 9px; font-weight: 900; color: #141414; }

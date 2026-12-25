@@ -76,7 +76,7 @@
     var prefix = calYear + '-' + pad2(calMonth + 1) + '-';
     var isCurrentMonth = calYear === nowDate.getFullYear() && calMonth === nowDate.getMonth();
     var cells = '';
-    for (var i = 0; i < startDay; i++) cells += '<span class="cal-cell empty"></span>';
+    for (var i = 0; i < startDay; i++) cells += '<span class="cal-cell cal-blank"></span>';
     for (var d = 1; d <= daysInMonth; d++) {
       var key = prefix + pad2(d);
       var isDone = !!stats.dates[key];
