@@ -16,6 +16,7 @@
   ];
   var params = new URLSearchParams(location.search);
   var post = CW.getPost(params.get('edit'));
+  var draft = params.has('draft') ? CW.getDraft(params.get('draft')) : null;
   var form = CW.qs('#publishForm'), text = CW.qs('#postContent');
   var scope = form.elements.visibility, mood = CW.qs('#authorMood');
   var submit = CW.qs('[type=submit]', form), cancel = CW.qs('a.btn-ghost', form);
@@ -23,11 +24,26 @@
     form.textContent = '动态不存在或你没有编辑权限。';
     return;
   }
-  var selectedImages = post ? post.images.slice() : [];
-  var selectedTopics = post ? post.topics.slice() : [];
+  if (params.has('draft') && (!draft || draft.authorId !== me.id)) {
+    form.textContent = '草稿不存在或你没有编辑权限。';
+    return;
+  }
+  var selectedImages = post ? post.images.slice() : (draft ? (draft.images || []).slice() : []);
+  var selectedTopics = post ? post.topics.slice() : (draft ? (draft.topics || []).slice() : []);
   var repost = post && post.originalId;
   var destination = 'index.html';
-  if (post) {
+  if (draft) {
+    destination = 'profile.html#drafts';
+    document.title = '继续编辑草稿 · campus.';
+    CW.qs('.section-title').textContent = '💾 继续编辑草稿';
+    submit.textContent = '🚀 发布草稿';
+    cancel.href = destination;
+    cancel.textContent = '返回草稿箱';
+    text.value = draft.content;
+    scope.value = draft.visibility || 'public';
+    mood.value = draft.authorMood || '';
+    ALL_TOPICS = Array.from(new Set(ALL_TOPICS.concat(selectedTopics)));
+  } else if (post) {
     var from = params.get('from');
     destination = from === 'detail' ? 'detail.html?id=' + encodeURIComponent(post.id) :
       from === 'index' ? 'index.html' : 'profile.html';
@@ -168,6 +184,24 @@
   CW.qs('#postContent').oninput = function () { CW.qs('#charCount').textContent = this.value.length; };
 
   text.oninput();
+
+  /* P5 存为草稿：完整保留正文、图片、话题、心情与可见范围 */
+  CW.qs('#btnSaveDraft').onclick = function () {
+    var content = text.value.trim();
+    if (!content) { CW.qs('#pubErr').textContent = '写点内容再存草稿吧'; return CW.toast('内容为空，暂不能存草稿', 'warn'); }
+    var inline = content.match(/#([^\s#]+)/g) || [];
+    var topics = Array.from(new Set(selectedTopics.concat(inline.map(function (tag) { return tag.slice(1); }))));
+    var saved = CW.saveDraft({
+      id: draft ? draft.id : undefined,
+      authorId: me.id, content: content, images: selectedImages,
+      topics: topics, visibility: scope.value, authorMood: mood.value
+    });
+    if (!saved || !CW.saveOK()) return CW.toast('草稿保存失败，请检查浏览器存储空间', 'warn');
+    finished = true;
+    CW.toast('已存入草稿箱，随时可以继续编辑 💾');
+    setTimeout(function () { location.replace('profile.html#drafts'); }, 450);
+  };
+
   form.onsubmit = function (e) {
     e.preventDefault();
     var content = text.value.trim();
@@ -196,6 +230,9 @@
         err.textContent = '无法修改这条动态，请检查权限和内容。';
         return;
       }
+    } else if (draft) {
+      CW.createPost(Object.assign({ authorId: me.id }, changes));
+      CW.deleteDraft(draft.id, me.id);
     } else {
       CW.createPost(Object.assign({ authorId: me.id }, changes));
     }
@@ -205,7 +242,7 @@
       return;
     }
     finished = true; submit.disabled = true;
-    CW.toast(post ? '已保存修改' : '发布成功，你的动态已出现在首页 🎉');
+    CW.toast(post ? '已保存修改' : (draft ? '草稿已发布到动态流 🎉' : '发布成功，你的动态已出现在首页 🎉'));
     setTimeout(function () { location.replace(destination); }, 450);
   };
 })();

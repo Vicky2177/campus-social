@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>我的主页 · campus. 校园生活交友平台</title>
-<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=21">
 </head>
 <body>
 <header class="site-header" id="site-header"></header>
@@ -13,10 +13,17 @@
   <div id="profileBox"></div>
 
   <div class="section-title profile-tabs" role="group" aria-label="主页内容">
-    <button aria-pressed="true" id="postsTab" aria-controls="myPosts">我的动态 <small id="myPostCount"></small></button>
-    <button aria-pressed="false" id="savedTab" aria-controls="myPosts">我的收藏 <small id="savedCount"></small></button>
+    <button aria-pressed="true" id="postsTab">我的动态 <small id="myPostCount"></small></button>
+    <button aria-pressed="false" id="savedTab">我的收藏 <small id="savedCount"></small></button>
+    <button aria-pressed="false" id="visitsTab">浏览足迹 <small id="visitsCount"></small></button>
+    <button aria-pressed="false" id="likedTab">我赞过的 <small id="likedCount"></small></button>
+    <button aria-pressed="false" id="draftsTab">草稿箱 <small id="draftsCount"></small></button>
   </div>
   <hr class="section-line">
+  <div class="manage-bar" id="manageBar" style="display:none">
+    <span class="hint">📌 置顶帖将在首页动态流优先展示</span>
+    <div class="seg" id="sortSeg"><button data-sort="time" class="on">按最新</button><button data-sort="hot">按热度</button></div>
+  </div>
   <div id="myPosts"></div>
 </main>
 
@@ -31,6 +38,13 @@
       </div>
       <div class="field"><label>个人简介</label><textarea name="bio" maxlength="120"></textarea></div>
       <div class="field"><label>兴趣标签</label><div class="tag-picker" id="editTagPicker"></div></div>
+      <div class="field"><label>交友意向（展示在社交名片）</label><textarea name="cardIntent" maxlength="120" placeholder="想认识什么样的小伙伴？"></textarea></div>
+      <div class="field"><label>当前在找的搭子（用逗号分隔）</label><input name="cardLookingFor" maxlength="80" placeholder="摄影搭子, 自习搭子, 饭搭子"></div>
+      <div class="field"><label>可约时段（用逗号分隔）</label><input name="cardAvailability" maxlength="80" placeholder="周三下午, 周末全天"></div>
+      <div class="field-row">
+        <div class="field"><label>我会（用逗号分隔）</label><input name="cardSkillsHave" maxlength="80" placeholder="摄影, 排版"></div>
+        <div class="field"><label>我想学（用逗号分隔）</label><input name="cardSkillsWant" maxlength="80" placeholder="视频剪辑, 日语"></div>
+      </div>
       <div class="field"><label for="followersPrivacy">粉丝列表</label>
         <select id="followersPrivacy" name="followersPrivacy"><option value="public">所有人可见</option><option value="private">仅自己可见</option></select>
       </div>
@@ -43,11 +57,12 @@
 </div>
 
 <footer class="site-footer" id="site-footer"></footer>
-<script src="js/core.js?v=20"></script>
+<script src="js/core.js?v=21"></script>
 <script src="js/recovery.js"></script>
 <script src="js/post-ui.js"></script>
 <script src="js/repost.js"></script>
 <script src="js/profile-lists.js"></script>
-<script src="js/profile.js?v=20"></script>
+<script src="js/social-card.js"></script>
+<script src="js/profile.js?v=21"></script>
 </body>
 </html>

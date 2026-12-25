@@ -9,6 +9,7 @@
   var p = CW.getPost(id);
   if (!p) { CW.qs('#detailBox').innerHTML = '<div class="card empty"><div>😶</div><p>动态不存在或已被删除</p></div>'; return; }
   if (!CW.canSee(p, me)) { CW.qs('#detailBox').innerHTML = '<div class="card empty"><div>🔒</div><p>这条动态仅对特定人群可见</p></div>'; return; }
+  if (me) CW.recordVisit(id, me.id);
 
   var author = CW.getUser(p.authorId);
 

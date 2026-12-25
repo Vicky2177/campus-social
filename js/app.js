@@ -223,6 +223,13 @@
     }).join('');
 
     renderBlindBox();
+    var annualHost = CW.qs('#annualTeaser');
+    if (annualHost) {
+      annualHost.innerHTML = me
+        ? '<p style="font-size:13px;color:var(--ink-2);margin:0 0 10px">看看今年你在校园留下的动态、签到与互动足迹～</p>' +
+          '<a href="annual.html" class="btn btn-primary btn-sm">🎴 生成我的年度回忆</a>'
+        : '<p style="font-size:13px;color:var(--ink-3);margin:0">登录后即可生成属于你的校园年度报告</p>';
+    }
 
     CW.qsa('[data-goto]').forEach(function (el) { el.onclick = function () { location.href = 'detail.html?id=' + el.dataset.goto; }; });
     CW.qsa('[data-follow]').forEach(function (b) {

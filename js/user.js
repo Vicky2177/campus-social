@@ -15,6 +15,16 @@
 
   var postCount = CW.getPosts().filter(function (p) { return p.authorId === target.id && p.visibility === 'public'; }).length;
   var following = me && CW.isFollowing(me.id, target.id);
+  var myPending = !!(me && CW.appliesBy(me.id).some(function (r) {
+    return r.to === target.id && r.status === 'pending';
+  }));
+  var mutual = me && following && CW.isFollowing(target.id, me.id);
+  var applyBtn = '';
+  if (me && me.id !== target.id && !mutual) {
+    applyBtn = myPending
+      ? '<button class="btn btn-ghost" disabled>✉ 已发认识申请</button>'
+      : '<button class="btn btn-primary" id="btnApply">✉ 发认识申请</button>';
+  }
 
   CW.qs('#userBox').innerHTML =
     '<div class="profile-head">' +
@@ -23,6 +33,7 @@
       '</div>' +
       '<p class="profile-bio">' + esc(target.bio || '这个人很懒，还没有写简介～') + '</p>' +
       '<div class="profile-tags">' + target.tags.map(function (t) { return '<span class="tag-chip sel" style="pointer-events:none">#' + esc(t) + '</span>'; }).join('') + '</div>' +
+      CW.socialCardHTML(target, me, false) +
       '<div class="profile-stat">' +
         '<div class="stat"><b>' + postCount + '</b><span>公开动态</span></div>' +
         CW.profileLists(target) +
@@ -30,7 +41,8 @@
       '</div>' +
       '<div class="profile-actions">' +
         (me && me.id !== target.id
-          ? '<button class="btn ' + (following ? 'btn-ghost' : 'btn-primary') + '" id="btnFollow">' + (following ? '✓ 已关注' : '➕ 关注 TA') + '</button><a class="btn" id="btnMsg" href="chat.html?id=' + encodeURIComponent(target.id) + '">💬 私信</a>'
+          ? '<button class="btn ' + (following ? 'btn-ghost' : 'btn-primary') + '" id="btnFollow">' + (following ? '✓ 已关注' : '➕ 关注 TA') + '</button>' +
+            '<a class="btn" id="btnMsg" href="chat.html?id=' + encodeURIComponent(target.id) + '">💬 私信</a>' + applyBtn
           : (!me ? '<a href="login.html" class="btn btn-primary">登录后关注</a>' : '<a href="profile.html" class="btn">查看我的主页</a>')) +
       '</div>' +
     '</div>';
@@ -42,6 +54,9 @@
     this.textContent = added ? '✓ 已关注' : '➕ 关注 TA';
     this.className = 'btn ' + (added ? 'btn-ghost' : 'btn-primary');
     CW.qs('[data-count="followers"] b').textContent = CW.getUser(target.id).followers.length;
+  };
+  if (CW.qs('#btnApply')) CW.qs('#btnApply').onclick = function () {
+    CW.openApplyDialog(CW.getUser(target.id), function () { location.reload(); });
   };
 
 

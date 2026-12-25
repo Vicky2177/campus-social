@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的校园年度回忆 · campus. 校园生活交友平台</title>
+<link rel="stylesheet" href="css/style.css?v=21">
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<main class="wrap" style="padding-top:28px">
+  <div class="annual-cover" id="annualCover">
+    <span class="annual-sticker">✨ ANNUAL</span>
+    <span class="annual-kicker">CAMPUS SOCIAL · YEAR IN REVIEW</span>
+    <h1 class="annual-title" id="annualTitle"></h1>
+    <p class="annual-sub" id="annualWho"></p>
+  </div>
+
+  <div class="annual-stats" id="annualStats"></div>
+
+  <div class="annual-grid">
+    <div class="card">
+      <h3 class="side-title">📊 月度创作活跃</h3>
+      <div class="annual-bars" id="annualBars"></div>
+      <p class="hint" style="margin:10px 0 0">统计每月发布的动态与签到记录，随使用实时更新</p>
+    </div>
+    <div class="card">
+      <h3 class="side-title">🏆 年度高光时刻</h3>
+      <div id="annualHighlight"></div>
+      <div style="font-size:13px;font-weight:800;margin:16px 0 8px">我的年度关键词</div>
+      <div class="chips" id="annualKeywords"></div>
+      <p class="hint" style="margin:12px 0 0">所有数据均在本地聚合，不涉及上传与隐私外泄</p>
+    </div>
+  </div>
+
+  <div class="annual-actions">
+    <button class="btn btn-rose" id="btnShareCard">🎴 生成分享卡片</button>
+    <button class="btn btn-primary" id="btnPublishReport">✦ 一键发布到动态流</button>
+    <span class="hint" id="publishHint"></span>
+  </div>
+</main>
+
+<div class="modal-mask" id="shareModal" style="display:none">
+  <div class="modal-box" style="max-width:440px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <h2 class="section-title" style="margin:0">分享卡片预览</h2>
+      <button class="btn btn-sm btn-ghost" id="btnCloseModal">✕</button>
+    </div>
+    <div class="share-card" id="shareCardInner"></div>
+    <p class="hint" style="text-align:center;margin:12px 0 0">可作为答辩展示页，也可一键发布到平台动态流</p>
+  </div>
+</div>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/core.js?v=21"></script>
+<script src="js/post-ui.js"></script>
+<script src="js/annual.js"></script>
+</body>
+</html>

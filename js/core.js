@@ -82,6 +82,18 @@
     users.forEach(function (u) {
       users.forEach(function (o) { if (o.followers.indexOf(u.id) >= 0) u.following.push(o.id); });
     });
+    /* 社交名片演示资料（P1） */
+    var seedCards = {
+      u_lin: { intent: '想认识同样喜欢摄影、逛展和 citywalk 的同学，周末可以一起出片、一起吃饭～', lookingFor: ['摄影搭子', '周末 citywalk', '探店搭子'], availability: ['周三下午', '周五晚上', '周末全天'], skillsHave: ['摄影', '海报排版', '穿搭'], skillsWant: ['视频剪辑', '日语', '滑板'] },
+      u_zhou: { intent: '正在找固定自习与晨跑搭子，也欢迎一起聊项目、喝咖啡 ☕', lookingFor: ['自习搭子', '晨跑搭子', '编程队友'], availability: ['每天 19:00 后', '周末上午'], skillsHave: ['编程', '跑步', '咖啡'], skillsWant: ['摄影', '英语口语'] },
+      u_chen: { intent: '爱吃爱写爱生活，想找饭搭子和校园探店伙伴 🍰', lookingFor: ['饭搭子', '探店搭子', '写作搭子'], availability: ['中午', '周末'], skillsHave: ['写作', '美食探店', '音乐'], skillsWant: ['摄影', '视频剪辑'] },
+      u_wu: { intent: '球场常驻，周末约球、约健身都欢迎 🏀', lookingFor: ['篮球搭子', '健身搭子'], availability: ['周三下午', '周末全天'], skillsHave: ['篮球', '健身', '旅行'], skillsWant: ['海报排版', '摄影'] },
+      u_su: { intent: '图书馆和电影爱好者，想找安静看书、交流书影音的朋友 📖', lookingFor: ['自习搭子', '观影搭子'], availability: ['周二/周四下午', '周末晚上'], skillsHave: ['阅读', '电影', '学习'], skillsWant: ['日语', '滑板'] },
+      u_han: { intent: '图书馆常驻选手，一起刷题、一起考证，互相监督 📚', lookingFor: ['考研搭子', '自习搭子'], availability: ['每天 19:00-22:00'], skillsHave: ['学习', '考研', '钢琴'], skillsWant: ['编程', '摄影'] }
+    };
+    users.forEach(function (u) {
+      u.card = seedCards[u.id] || { intent: '', lookingFor: [], availability: [], skillsHave: [], skillsWant: [] };
+    });
 
     function post(id, authorId, content, images, topics, visibility, agoHours, likes, comments, reposts, collects) {
       return {
@@ -129,8 +141,39 @@
         { userId: 'u_han', date: new Date().toISOString().slice(0, 10) },
         { userId: 'u_lin', date: new Date().toISOString().slice(0, 10) },
         { userId: 'u_zhou', date: new Date(Date.now() - day).toISOString().slice(0, 10) }
+      ],
+      /* P1 认识申请：预置一条来自周游记的待处理申请，便于登录演示账号体验 */
+      applyRequests: [
+        { id: 'r_seed_1', from: 'u_wu', to: 'u_lin', reason: '看到你拍的樱花，想约周末一起去植物园拍人像～', common: '都爱摄影 · 2 个共同兴趣', goal: '周末一起拍照 / 逛展', time: t - 40 * 60000, status: 'pending' }
+      ],
+      /* P3 浏览足迹 */
+      visits: [
+        { userId: 'u_lin', postId: 'p3', time: t - 35 * 60000 },
+        { userId: 'u_lin', postId: 'p2', time: t - 5 * 3600000 }
+      ],
+      /* P5 草稿箱 */
+      drafts: [
+        { id: 'd_seed_1', authorId: 'u_lin', content: '期末周图书馆三楼组队自习，每天 19:00-22:00，有一起的吗？📚', images: [], topics: ['学习日常'], visibility: 'public', authorMood: '', time: t - 4 * 3600000 },
+        { id: 'd_seed_2', authorId: 'u_lin', content: '周日约拍企划：樱花大道 + 老教学楼，自带相机，互出片～', images: ['grad-1'], topics: ['摄影打卡'], visibility: 'public', authorMood: '🤩 激动', time: t - 20 * 3600000 }
       ]
     };
+  }
+  /* 旧数据无缝补齐新字段，保证 v2 数据库升级后不丢数据 */
+  function ensureSchema(d) {
+    if (!d || !Array.isArray(d.users) || !Array.isArray(d.posts)) return d;
+    if (!Array.isArray(d.checkins)) d.checkins = [];
+    if (!Array.isArray(d.visits)) d.visits = [];
+    if (!Array.isArray(d.drafts)) d.drafts = [];
+    if (!Array.isArray(d.applyRequests)) d.applyRequests = [];
+    d.posts.forEach(function (p) { if (typeof p.pinned !== 'boolean') p.pinned = false; });
+    d.users.forEach(function (u) {
+      if (!u.card || typeof u.card !== 'object') u.card = {};
+      ['intent', 'lookingFor', 'availability', 'skillsHave', 'skillsWant'].forEach(function (k) {
+        if (Array.isArray(u.card[k])) return;
+        if (typeof u.card[k] !== 'string') u.card[k] = (k === 'intent') ? '' : [];
+      });
+    });
+    return d;
   }
 
   /* 缓存：同一页面会话内返回同一对象引用，保证各 API 修改的是同一份数据；
@@ -165,6 +208,7 @@
         var parsed = JSON.parse(raw);
         if (isValid(parsed)) {
           healAdmin(parsed);
+          ensureSchema(parsed);
           _cache = parsed; _cacheRaw = JSON.stringify(parsed);
           try { localStorage.setItem(KEY, _cacheRaw); } catch (e) {}
           return _cache;
@@ -192,7 +236,11 @@
       if (raw) {
         try {
           var d = JSON.parse(raw);
-          if (isValid(d)) { _cache = d; _cacheRaw = raw; return _cache; }
+          if (isValid(d)) {
+            ensureSchema(d); _cache = d; _cacheRaw = JSON.stringify(d);
+            if (_cacheRaw !== raw) { try { localStorage.setItem(KEY, _cacheRaw); } catch (e) {} }
+            return _cache;
+          }
         } catch (e) {}
       }
     }
@@ -200,7 +248,7 @@
   }
   /* 强制重置为干净的种子数据（供用户手动恢复演示环境） */
   function resetAll() {
-    _cache = defaultDB();
+    _cache = ensureSchema(defaultDB());
     _cacheRaw = JSON.stringify(_cache);
     lastSaveError = false;
     try {
@@ -323,7 +371,10 @@
     if (post.visibility === 'friends') return isFollowing(viewer.id, post.authorId) && isFollowing(post.authorId, viewer.id);
     return false;
   }
-  function visiblePosts(viewer) { return getPosts().filter(function (p) { return canSee(p, viewer); }).sort(function (a, b) { return b.time - a.time; }); }
+  function visiblePosts(viewer) {
+    return getPosts().filter(function (p) { return canSee(p, viewer); })
+      .sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.time - a.time; });
+  }
 
   /* ---------- 互动 API ---------- */
   // 通知与触发它的互动一起保存，只记录引用，展示时重新检查可见性。
@@ -389,7 +440,11 @@
   }
 
   function unreadCount() {
-    return unreadChatCount() + notices().filter(function (item) { return !item.read; }).length;
+    var u = currentUser();
+    var pending = u ? (db().applyRequests || []).filter(function (a) {
+      return a.to === u.id && a.status === 'pending';
+    }).length : 0;
+    return unreadChatCount() + notices().filter(function (item) { return !item.read; }).length + pending;
   }
 
   function toggleLike(postId, userId) {
@@ -571,6 +626,188 @@
   function checkedToday(userId) {
     var today = todayKey();
     return db().checkins.some(function (c) { return c.userId === userId && c.date === today; });
+  }
+
+  /* ---------- P3 浏览足迹与互动索引 ---------- */
+  function recordVisit(postId, userId) {
+    if (!userId || !getPost(postId)) return false;
+    var database = db();
+    database.visits = (database.visits || []).filter(function (x) {
+      return !(x.userId === userId && x.postId === postId);
+    });
+    database.visits.unshift({ userId: userId, postId: postId, time: now() });
+    database.visits = database.visits.slice(0, 300);
+    return save(database);
+  }
+  function visitsOf(userId) {
+    return (db().visits || []).filter(function (x) { return x.userId === userId; })
+      .sort(function (a, b) { return b.time - a.time; });
+  }
+  function removeVisit(userId, postId) {
+    var database = db();
+    database.visits = (database.visits || []).filter(function (x) {
+      return !(x.userId === userId && x.postId === postId);
+    });
+    return save(database);
+  }
+  function clearVisits(userId) {
+    var database = db();
+    database.visits = (database.visits || []).filter(function (x) { return x.userId !== userId; });
+    return save(database);
+  }
+  function likedPostsOf(userId) {
+    return getPosts().filter(function (p) { return p.likes.indexOf(userId) >= 0; })
+      .sort(function (a, b) { return b.time - a.time; });
+  }
+
+  /* ---------- P5 草稿箱与置顶 ---------- */
+  function getDrafts(userId) {
+    return (db().drafts || []).filter(function (x) { return x.authorId === userId; })
+      .sort(function (a, b) { return b.time - a.time; });
+  }
+  function getDraft(id) {
+    return (db().drafts || []).filter(function (x) { return x.id === id; })[0] || null;
+  }
+  function saveDraft(data) {
+    var database = db();
+    if (!data.content || !data.content.trim()) return null;
+    if (data.id) database.drafts = (database.drafts || []).filter(function (x) { return x.id !== data.id; });
+    var item = {
+      id: data.id || uid('d'), authorId: data.authorId, content: data.content.trim(),
+      images: data.images || [], topics: data.topics || [], visibility: data.visibility || 'public',
+      authorMood: data.authorMood || '', time: now()
+    };
+    database.drafts.unshift(item);
+    database.drafts = database.drafts.slice(0, 60);
+    return save(database) ? item : null;
+  }
+  function deleteDraft(id, userId) {
+    var database = db();
+    database.drafts = (database.drafts || []).filter(function (x) {
+      return !(x.id === id && x.authorId === userId);
+    });
+    return save(database);
+  }
+  function publishDraft(id, userId) {
+    var draft = getDraft(id);
+    if (!draft || draft.authorId !== userId) return null;
+    var created = createPost({
+      authorId: userId, content: draft.content, images: draft.images,
+      topics: draft.topics, visibility: draft.visibility, authorMood: draft.authorMood
+    });
+    if (created) deleteDraft(id, userId);
+    return created;
+  }
+  function togglePin(id, userId) {
+    var database = db(), p = getPost(id);
+    if (!p || p.authorId !== userId) return false;
+    p.pinned = !p.pinned;
+    return save(database);
+  }
+
+  /* ---------- P1 社交名片与认识申请 ---------- */
+  function commonEvidence(viewer, target) {
+    if (!viewer || !target) return [];
+    var mutual = getUsers().filter(function (u) {
+      return u.id !== viewer.id && u.id !== target.id &&
+        isFollowing(viewer.id, u.id) && isFollowing(target.id, u.id);
+    });
+    var sharedTags = (viewer.tags || []).filter(function (t) {
+      return (target.tags || []).indexOf(t) >= 0;
+    });
+    var out = [];
+    if (mutual.length) out.push(mutual.length + ' 位共同关注');
+    if (sharedTags.length) out.push(sharedTags.length + ' 个共同兴趣');
+    return out;
+  }
+  function sendApply(from, to, reason, common, goal) {
+    var database = db();
+    if (from === to || !getUser(from) || !getUser(to) || !reason || !reason.trim()) return null;
+    var dup = (database.applyRequests || []).some(function (a) {
+      return a.from === from && a.to === to && a.status === 'pending';
+    });
+    if (dup) return null;
+    var req = { id: uid('r'), from: from, to: to, reason: reason.trim(),
+      common: common || '', goal: goal || '', time: now(), status: 'pending' };
+    database.applyRequests.unshift(req);
+    return save(database) ? req : null;
+  }
+  function appliesFor(userId) {
+    return (db().applyRequests || []).filter(function (a) { return a.to === userId; })
+      .sort(function (a, b) { return b.time - a.time; });
+  }
+  function appliesBy(userId) {
+    return (db().applyRequests || []).filter(function (a) { return a.from === userId; })
+      .sort(function (a, b) { return b.time - a.time; });
+  }
+  function applyBetween(a, b) {
+    return (db().applyRequests || []).filter(function (r) {
+      return (r.from === a && r.to === b) || (r.from === b && r.to === a);
+    }).sort(function (x, y) { return y.time - x.time; })[0] || null;
+  }
+  function respondApply(id, userId, accept) {
+    var database = db();
+    var req = (database.applyRequests || []).filter(function (x) { return x.id === id && x.to === userId; })[0];
+    if (!req || req.status !== 'pending') return false;
+    req.status = accept ? 'accepted' : 'declined';
+    req.respondTime = now();
+    if (accept) {
+      var a = getUser(req.from), b = getUser(req.to);
+      if (a && b) {
+        if (a.following.indexOf(b.id) < 0) { a.following.push(b.id); b.followers.push(a.id); }
+        if (b.following.indexOf(a.id) < 0) { b.following.push(a.id); a.followers.push(b.id); }
+        notify(database, 'follow', a.id, b.id, null);
+        database.messages = database.messages || [];
+        database.messages.push({
+          id: uid('m'), from: b.id, to: a.id,
+          text: '我们互相认识啦 ✨ 可以聊聊「' + (req.goal || '校园生活') + '」，也可以直接私信我～',
+          time: now(), read: false
+        });
+      }
+    }
+    return save(database);
+  }
+
+  /* ---------- P8 校园年度回忆（纯本地聚合） ---------- */
+  function annualReport(userId) {
+    var database = db(), year = new Date().getFullYear(), start = new Date(year, 0, 1).getTime();
+    var mine = getPosts().filter(function (p) { return p.authorId === userId && p.time >= start; });
+    var likesReceived = mine.reduce(function (s, p) { return s + p.likes.length; }, 0);
+    var commentsReceived = mine.reduce(function (s, p) { return s + p.comments.length; }, 0);
+    var collectsReceived = mine.reduce(function (s, p) { return s + p.collects.length; }, 0);
+    var peers = {};
+    mine.forEach(function (p) {
+      p.likes.forEach(function (uid) { if (uid !== userId) peers[uid] = (peers[uid] || 0) + 2; });
+      p.comments.forEach(function (c) { if (c.authorId !== userId) peers[c.authorId] = (peers[c.authorId] || 0) + 3; });
+    });
+    getPosts().forEach(function (p) {
+      if (p.authorId === userId) return;
+      if (p.likes.indexOf(userId) >= 0) peers[p.authorId] = (peers[p.authorId] || 0) + 1;
+      p.comments.forEach(function (c) { if (c.authorId === userId) peers[p.authorId] = (peers[p.authorId] || 0) + 2; });
+    });
+    var topPeerId = Object.keys(peers).sort(function (a, b) { return peers[b] - peers[a]; })[0];
+    var months = new Array(12).fill(0);
+    mine.forEach(function (p) { months[new Date(p.time).getMonth()] += 1; });
+    (database.checkins || []).forEach(function (c) {
+      if (c.userId === userId && c.date.indexOf(year + '-') === 0) months[(+c.date.slice(5, 7)) - 1] += 0.5;
+    });
+    months = months.map(function (v) { return Math.round(v * 2) / 2; });
+    var topics = {};
+    mine.forEach(function (p) { (p.topics || []).forEach(function (tag) { topics[tag] = (topics[tag] || 0) + 1; }); });
+    var keywords = Object.keys(topics).sort(function (a, b) { return topics[b] - topics[a]; }).slice(0, 4);
+    var top = mine.slice().sort(function (a, b) {
+      return (b.likes.length + b.comments.length * 2) - (a.likes.length + a.comments.length * 2);
+    })[0];
+    var checkin = checkinStats(userId);
+    return {
+      year: year, posts: mine.length, likesReceived: likesReceived,
+      commentsReceived: commentsReceived, collectsReceived: collectsReceived,
+      streak: checkin.streak, totalCheckins: checkin.total,
+      visits: visitsOf(userId).length,
+      likesGiven: getPosts().filter(function (p) { return p.likes.indexOf(userId) >= 0; }).length,
+      topPeer: topPeerId ? getUser(topPeerId) : null,
+      months: months, keywords: keywords, top: top
+    };
   }
 
   /* ---------- 配图：用 CSS 渐变 + emoji 模拟校园照片（免外部图片依赖） ---------- */
@@ -1075,7 +1312,41 @@ var PHRASES = {
   "操作": "Actions",
   "动态操作": "Post actions",
   "评论内容": "Comment text",
-  "转发文案": "Repost caption"
+  "转发文案": "Repost caption",
+  /* P1 / P3 / P5 / P8 新增界面词条 */
+  "社交名片": "Social Card",
+  "交友意向": "Looking to meet",
+  "当前在找的搭子": "Looking for a partner",
+  "可约时段": "Available time",
+  "我会": "I can offer",
+  "我想学": "I want to learn",
+  "共同关系证据": "Shared connections",
+  "认识申请": "Intro Request",
+  "发认识申请": "Send intro request",
+  "接受并互相关注": "Accept & follow each other",
+  "婉拒": "Decline",
+  "申请理由": "A short reason",
+  "共同点": "Common ground",
+  "想一起做的事": "Plan to do together",
+  "已发送申请": "Request sent",
+  "已接受": "Accepted",
+  "已婉拒": "Declined",
+  "浏览足迹": "Browsing history",
+  "我赞过的": "Posts I liked",
+  "仅自己可见": "Only visible to me",
+  "清空足迹": "Clear history",
+  "草稿箱": "Drafts",
+  "存为草稿": "Save draft",
+  "继续编辑": "Continue editing",
+  "置顶": "Pin",
+  "取消置顶": "Unpin",
+  "按最新": "Newest",
+  "按热度": "Popular",
+  "年度回忆": "Year in Review",
+  "我的 2026 校园回忆": "My 2026 Campus Year",
+  "生成分享卡片": "Create share card",
+  "一键发布到动态流": "Publish to feed",
+  "收到的认识申请": "Received intro requests"
 };
 
   var PHRASE_KEYS = Object.keys(PHRASES).sort(function (a, b) { return b.length - a.length; });
@@ -1242,6 +1513,10 @@ var PHRASES = {
     MOODS: MOODS, getMoods: getMoods, myMood: myMood, setMood: setMood,
     isFollowing: isFollowing, toggleFollow: toggleFollow,
     doCheckin: doCheckin, checkedToday: checkedToday, checkinsOf: checkinsOf, checkinStats: checkinStats,
+    recordVisit: recordVisit, visitsOf: visitsOf, removeVisit: removeVisit, clearVisits: clearVisits, likedPostsOf: likedPostsOf,
+    getDrafts: getDrafts, getDraft: getDraft, saveDraft: saveDraft, deleteDraft: deleteDraft, publishDraft: publishDraft, togglePin: togglePin,
+    commonEvidence: commonEvidence, sendApply: sendApply, appliesFor: appliesFor, appliesBy: appliesBy, applyBetween: applyBetween, respondApply: respondApply,
+    annualReport: annualReport,
     toast: toast, confirmBox: confirmBox, applyTheme: applyTheme, requireLogin: requireLogin,
     renderHeader: renderHeader, renderFooter: renderFooter
   };
