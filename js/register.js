@@ -37,7 +37,10 @@
     var input = CW.qs('input[name=password]');
     var show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    this.textContent = show ? '隐藏' : '显示';
+    this.classList.toggle('is-show', show);
+    this.setAttribute('aria-pressed', show ? 'true' : 'false');
+    this.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+    this.setAttribute('title', show ? '隐藏密码' : '显示密码');
   };
 
   function setErr(name, msg) { CW.qs('#err-' + name).textContent = msg || ''; }

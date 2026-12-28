@@ -14,7 +14,10 @@
     if (!input) return;
     var show = input.type === 'password';
     try { input.type = show ? 'text' : 'password'; } catch (err) {}
-    btn.textContent = show ? '隐藏' : '显示';
+    btn.classList.toggle('is-show', show);
+    btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    btn.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+    btn.setAttribute('title', show ? '隐藏密码' : '显示密码');
     try { input.focus(); } catch (err) {}
   }, true);
 

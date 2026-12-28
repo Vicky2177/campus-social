@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>注册 · campus. 校园生活交友平台</title>
-<link rel="stylesheet" href="css/style.css?v=21">
+<link rel="stylesheet" href="css/style.css?v=22">
 </head>
 <body>
 <header class="site-header" id="site-header"></header>
@@ -33,7 +33,9 @@
           <label>密码 *</label>
           <div class="pwd-wrap">
             <input name="password" type="password" placeholder="至少 6 位" maxlength="20">
-            <button type="button" class="pwd-toggle" data-toggle-pwd>显示</button>
+            <button type="button" class="pwd-toggle" data-toggle-pwd aria-label="显示密码" title="显示密码" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><line class="eye-slash" x1="3" y1="21" x2="21" y2="3"/></svg>
+            </button>
           </div>
           <div class="err" id="err-password"></div>
         </div>
@@ -68,7 +70,7 @@
 </div>
 
 <footer class="site-footer" id="site-footer"></footer>
-<script src="js/core.js?v=21"></script>
+<script src="js/core.js?v=22"></script>
 <script src="js/recovery.js"></script>
 <script src="js/register.js"></script>
 </body>
