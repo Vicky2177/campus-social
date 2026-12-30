@@ -181,7 +181,7 @@
 
   function traceRow(id, sub, icon, action) {
     var p = CW.getPost(id);
-    var title = p ? p.content.slice(0, 120) : '这条动态已被删除';
+    var title = p ? CW.trunc(p.content, 120) : '这条动态已被删除';
     var href = p ? 'detail.html?id=' + encodeURIComponent(id) : '#';
     return '<div class="trace-row"><div class="trace-idx">' + icon + '</div><div class="trace-body">' +
       '<a href="' + href + '" class="trace-title">' + esc(title) + '</a><div class="trace-sub">' + esc(sub) + '</div></div>' +

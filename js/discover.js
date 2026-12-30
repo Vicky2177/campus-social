@@ -49,7 +49,7 @@
       return '<div class="pickup-card" data-goto="' + p.id + '">' +
         '<div class="pickup-img">' + cover + '<span class="pickup-cat">' + categoryOf(p) + '</span></div>' +
         '<div class="pickup-body">' +
-          '<div class="pickup-title">' + esc(p.content.slice(0, 30)) + (p.content.length > 30 ? '…' : '') + '</div>' +
+          '<div class="pickup-title">' + esc(CW.trunc(p.content, 30)) + '</div>' +
           '<div class="pickup-author">by ' + esc(author ? author.nickname : '同学') + '</div>' +
           '<div class="pickup-date">' + fmtDate(p.time) + '</div>' +
         '</div></div>';
@@ -89,7 +89,7 @@
         '<div class="mag-photo">' + cover + '</div>' +
         '<span class="mag-sticker s1">' + esc(STICKERS[i % STICKERS.length]) + '</span>' +
         '<span class="mag-sticker s2">' + esc(label) + '</span>' +
-        '<div class="mag-caption">' + esc(p.content.slice(0, 34)) + (p.content.length > 34 ? '…' : '') +
+        '<div class="mag-caption">' + esc(CW.trunc(p.content, 34)) +
         '<span class="mag-by">@' + esc(author ? author.nickname : '同学') + '</span></div>' +
         '</div>';
     }).join('');

@@ -225,6 +225,9 @@
       localStorage.setItem(KEY, _cacheRaw);
       lastSaveError = false;
     } catch (e) { lastSaveError = true; }
+    if (!lastSaveError && typeof global.CWCloudNotifySave === 'function') {
+      try { global.CWCloudNotifySave(); } catch (e) {}
+    }
     return !lastSaveError;
   }
   function saveOK() { return !lastSaveError; }
@@ -257,6 +260,9 @@
       localStorage.removeItem(SESSION_KEY);
       localStorage.removeItem('campusweb_remember');
     } catch (e) {}
+    if (typeof global.CWCloudNotifySave === 'function') {
+      try { global.CWCloudNotifySave(); } catch (e) {}
+    }
     return _cache;
   }
 
@@ -897,14 +903,50 @@
       }
     }
   };
-  function getLang() { try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'zh'; } catch (e) { return 'zh'; } }
+  /* 默认英文；用户点「中」后写入 'zh' 并持久保留。
+     若预览环境禁用或隔离 localStorage，则用 URL 参数 ?lang= 兜底，保证按钮始终有效。 */
+  var memLang = null;
+  function storageOK() {
+    try { localStorage.setItem('__cw_lang_test', '1'); localStorage.removeItem('__cw_lang_test'); return true; }
+    catch (e) { return false; }
+  }
+  function urlLang() {
+    try { var m = /(?:^|[?&])lang=(zh|en)(?:&|$)/.exec(location.search); return m ? m[1] : null; }
+    catch (e) { return null; }
+  }
+  function getLang() {
+    var u = urlLang();
+    if (u) return u;
+    if (memLang) return memLang;
+    try { var s = localStorage.getItem(LANG_KEY); if (s === 'zh' || s === 'en') return s; } catch (e) {}
+    return 'en';
+  }
   function setLang(lang) {
     var l = lang === 'en' ? 'en' : 'zh';
+    memLang = l;
     try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('lang', l);
+      history.replaceState(null, '', u.toString());
+    } catch (e) {}
     document.documentElement.setAttribute('lang', l === 'en' ? 'en' : 'zh-CN');
     document.dispatchEvent(new CustomEvent('cw:langchange', { detail: { lang: l } }));
     return l;
   }
+  /* 启动时把 URL 参数同步到 localStorage；只有确认能持久保存才清理参数 */
+  (function adoptUrlLang() {
+    var u = urlLang();
+    if (!u || !storageOK()) return;
+    try {
+      localStorage.setItem(LANG_KEY, u);
+      if (localStorage.getItem(LANG_KEY) === u) {
+        var nu = new URL(location.href);
+        nu.searchParams.delete('lang');
+        history.replaceState(null, '', nu.toString());
+      }
+    } catch (e) {}
+  })();
   function t(key) {
     var dict = I18N[getLang()] || I18N.zh;
     return dict[key] != null ? dict[key] : (I18N.zh[key] != null ? I18N.zh[key] : key);
@@ -1119,9 +1161,9 @@ var PHRASES = {
   "全校已有": "Campus has",
   "位同学加入": "students joined",
   "今日新增": "New today",
-  "位用户，": "users, ",
+  "位用户，": " users, ",
   "，未添加": ", none added",
-  "条公开动态": "public posts",
+  "条公开动态": " public posts",
   "➕ 发布动态": "➕ New Post",
   "✏️ 发布动态": "✏️ New Post",
   "🚀 发布动态": "🚀 Post",
@@ -1139,7 +1181,8 @@ var PHRASES = {
   "清除筛选 ×": "Clear filter ×",
   "没有匹配的公开动态": "No matching public posts",
   "没有匹配的同学": "No matching students",
-  "找到": "Found",
+  "找到": "Found ",
+  "」</h2>": "\"</h2>",
   "共": "Total",
   "条动态": "posts",
   "条评论": "comments",
@@ -1299,6 +1342,7 @@ var PHRASES = {
   "转发": "Repost",
   "私信": "Message",
   "特集": "Feature",
+  "カルチャー": "Culture",
   "已完成": "Completed",
   "未完成": "Pending",
   "TA 的动态": "Posts by this user",
@@ -1346,7 +1390,301 @@ var PHRASES = {
   "我的 2026 校园回忆": "My 2026 Campus Year",
   "生成分享卡片": "Create share card",
   "一键发布到动态流": "Publish to feed",
-  "收到的认识申请": "Received intro requests"
+  "收到的认识申请": "Received intro requests",
+
+  /* ---------- 种子内容（动态 / 用户 / 话题 / 名片 / 评论 / 草稿） ---------- */
+  "教务管理员": "Academic Admin",
+  "林小满": "Lin Xiaoman",
+  "周游记": "Zhou Youji",
+  "橙子汽水": "Orange Soda",
+  "吴所谓": "Wu Suowei",
+  "苏苏不想起": "Susu",
+  "韩寒同学": "Han Han",
+  "校园平台管理员，维护社区秩序～": "Campus platform admin, keeping our community friendly and safe~",
+  "设计系 · 喜欢拍照和逛展，记录大学的每一天 📷": "Design major · Into photography and exhibitions, capturing every day of college 📷",
+  "计算机系 · 咖啡续命中，热爱跑步与代码": "CS major · Powered by coffee, into running and code",
+  "新闻系 · 校园记者，爱吃爱写爱生活": "Journalism major · Campus reporter, into food, writing and life",
+  "体育系 · 篮球队队长，周末一定在球场": "PE major · Captain of the basketball team, on the court every weekend",
+  "外语系 · 追剧读书，偶尔写点小作文": "Languages major · Binge-watching and reading, with the occasional essay",
+  "经管系 · 图书馆常驻选手，考证中": "Business major · Library regular, studying for certifications",
+  "管理": "Admin",
+  "校园": "Campus",
+  "摄影": "Photography",
+  "设计": "Design",
+  "逛展": "Exhibitions",
+  "跑步": "Running",
+  "编程": "Coding",
+  "咖啡": "Coffee",
+  "美食": "Food",
+  "写作": "Writing",
+  "音乐": "Music",
+  "篮球": "Basketball",
+  "健身": "Fitness",
+  "旅行": "Travel",
+  "阅读": "Reading",
+  "电影": "Movies",
+  "学习": "Study",
+  "考研": "Grad Exam",
+  "钢琴": "Piano",
+  "摄影打卡": "Photo Walk",
+  "学习日常": "Study Life",
+  "校园美食": "Campus Food",
+  "探店": "Food Hunting",
+  "运动日常": "Sports",
+  "读书笔记": "Book Notes",
+  "程序员的日常": "Coder Life",
+  "想认识同样喜欢摄影、逛展和 citywalk 的同学，周末可以一起出片、一起吃饭～": "Looking for classmates who also love photography, exhibitions and citywalks — let's shoot and grab a bite on weekends~",
+  "摄影搭子": "Photo buddy",
+  "周末 citywalk": "Weekend citywalk",
+  "探店搭子": "Food buddy",
+  "周三下午": "Wed afternoon",
+  "周五晚上": "Fri evening",
+  "周末全天": "All weekend",
+  "视频剪辑": "Video editing",
+  "日语": "Japanese",
+  "滑板": "Skateboarding",
+  "正在找固定自习与晨跑搭子，也欢迎一起聊项目、喝咖啡 ☕": "Looking for a regular study and morning-run partner — also up for project chats and coffee ☕",
+  "自习搭子": "Study buddy",
+  "晨跑搭子": "Morning run buddy",
+  "编程队友": "Coding teammate",
+  "每天 19:00 后": "After 7:00 pm daily",
+  "周末上午": "Weekend mornings",
+  "英语口语": "Spoken English",
+  "爱吃爱写爱生活，想找饭搭子和校园探店伙伴 🍰": "Love food, writing and life — looking for a meal buddy and campus food explorer 🍰",
+  "饭搭子": "Meal buddy",
+  "写作搭子": "Writing buddy",
+  "中午": "Lunchtime",
+  "周末": "Weekends",
+  "美食探店": "Food exploring",
+  "球场常驻，周末约球、约健身都欢迎 🏀": "Always on the court — join me for basketball or gym sessions on weekends 🏀",
+  "篮球搭子": "Basketball buddy",
+  "健身搭子": "Gym buddy",
+  "图书馆和电影爱好者，想找安静看书、交流书影音的朋友 📖": "Library and film lover — looking for friends to read quietly and swap book, film and music picks 📖",
+  "观影搭子": "Movie buddy",
+  "周二/周四下午": "Tue / Thu afternoons",
+  "周末晚上": "Weekend evenings",
+  "图书馆常驻选手，一起刷题、一起考证，互相监督 📚": "Library regular — let's practice problems, prep for exams and keep each other motivated 📚",
+  "考研搭子": "Grad exam buddy",
+  "每天 19:00-22:00": "7:00–10:00 pm daily",
+  "终于等到学校樱花开啦！🌸 每年这个时候都要来这里拍一组，今年的天空格外蓝。 voting：你觉得晴天好看还是阴天好看？": "The campus cherry blossoms are finally out! 🌸 I come here every year for a photo set, and the sky is extra blue today. Voting: sunny or cloudy — which do you prefer?",
+  "凌晨两点的实验室，咖啡是续命的。项目终于跑通了，记录一下这历史性时刻 ☕💻 ": "2 a.m. in the lab, powered by coffee. Our project finally compiled — marking the historic moment ☕💻 ",
+  "食堂新出的草莓蛋糕只要 8 块钱！！🍰 强烈推荐给各位，甜度刚好，吃完幸福感拉满。": "The new strawberry cake in the canteen is only 8 yuan!! 🍰 Highly recommend — perfectly sweet and pure happiness.",
+  "周末篮球赛，我们队逆风翻盘拿了冠军！🏀 感谢每一位队友，这就是团队的力量。": "Weekend basketball game — we came back from behind to win the championship! 🏀 Thanks to every teammate; that is the power of teamwork.",
+  "分享最近在读的一本书《也许你该找个人聊聊》，在图书馆坐了一下午，有被治愈到。📖": "Sharing a book I have been reading, Maybe You Should Talk to Someone. Spent the whole afternoon in the library and felt truly healed. 📖",
+  "图书馆自习打卡第 30 天 ✌️ 从一开始的坐不住到现在每天来报到，坚持真的会有回报。一起加油！": "Day 30 of library check-in ✌️ From not being able to sit still to showing up every day — consistency pays off. Keep going!",
+  "（仅好友可见）和室友们的深夜火锅局，太快乐了！🍲 这种日子要好好珍惜。": "(Friends only) Late-night hotpot with my roommates — so much fun! 🍲 These are the days to treasure.",
+  "今天的晚霞染红了整片天，下课路上随手一拍，分享给你们。🌇": "Today's sunset painted the whole sky red. Snapped this on my way out of class — sharing it with you. 🌇",
+  "构图绝了！求带飞 📷": "Amazing composition! Take me shooting with you next time 📷",
+  "阴天才有氛围感哈哈": "Cloudy days have the better vibe, haha",
+  "太拼啦注意休息！": "So dedicated — get some rest!",
+  "明天就去冲！": "Running there tomorrow!",
+  "已打卡，确实好吃 😋": "Checked in — it really is delicious 😋",
+  "求食堂名字～": "Which canteen is it~",
+  "恭喜恭喜！下次带我一个": "Congrats! Count me in next time",
+  "一起加油！": "Let's keep going!",
+  "像油画一样！": "Looks like an oil painting!",
+  "看到你拍的樱花，想约周末一起去植物园拍人像～": "Saw your cherry blossom photos — want to shoot portraits at the botanical garden this weekend~",
+  "都爱摄影 · 2 个共同兴趣": "Both love photography · 2 shared interests",
+  "周末一起拍照 / 逛展": "Weekend photo walk / exhibitions",
+  "期末周图书馆三楼组队自习，每天 19:00-22:00，有一起的吗？📚": "Finals week study group on library floor 3, 7:00–10:00 pm daily — anyone joining? 📚",
+  "周日约拍企划：樱花大道 + 老教学楼，自带相机，互出片～": "Sunday photo plan: Cherry Blossom Avenue + the old teaching building. Bring your camera, shoot each other~",
+  "海报排版": "Poster Design",
+  "穿搭": "Outfits",
+  "登录后即可生成属于你的校园年度报告": "Log in to generate your own Campus Annual Report",
+  "📊 月度创作活跃": "📊 Monthly Activity",
+  "统计每月发布的动态与签到记录，随使用实时更新": "Tracks posts and check-ins published each month, updating in real time",
+  "🏆 年度高光时刻": "🏆 Annual Highlights",
+  "我的年度关键词": "My Keyword of the Year",
+  "所有数据均在本地聚合，不涉及上传与隐私外泄": "All data is aggregated locally — nothing is uploaded, so your privacy stays intact",
+  "设计报告 · campus. 校园生活交友平台": "Design Report · campus. Campus Life & Social",
+  "校园生活交友平台 · 设计报告": "Campus Life & Social · Design Report",
+  "基于 HTML5 + CSS3 + JavaScript 的校内社交互动模拟系统": "A Campus Social Interaction Simulator Built with HTML5 + CSS3 + JavaScript",
+  "📘 课程：基于 Web 的编程": "📘 Course: Web Programming",
+  "🎓 主题：校园生活交友平台": "🎓 Topic: Campus Life & Social",
+  "🗓️ 版本：V1.0": "🗓️ Version: V1.0",
+  "👤 类型：课程设计作品": "👤 Type: Course Design Project",
+  "一、项目概述": "1. Project Overview",
+  "二、需求分析": "2. Requirements Analysis",
+  "三、设计思路": "3. Design Approach",
+  "四、技术架构": "4. Technical Architecture",
+  "五、功能模块": "5. Functional Modules",
+  "六、数据设计": "6. Data Design",
+  "七、创新特色": "7. Innovations",
+  "八、演示流程": "8. Demo Walkthrough",
+  "九、总结展望": "9. Conclusion & Outlook",
+  "项目概述": "Project Overview",
+  "本项目是一个": "This project is a ",
+  "模拟的校内社交互动平台": "simulated campus social interaction platform",
+  "，产品代号": ", codenamed ",
+  "（校园波普）。它参考了微博、抖音、小红书等主流社交平台的信息流与互动机制，面向高校学生群体，围绕\"记录校园生活、结识同校伙伴\"的核心目标，构建了一个包含游客浏览、用户注册登录、动态发布、点赞评论、关注社交、后台管理等完整功能的 Web 应用。": "(Campus Pop). Drawing on the feeds and interaction patterns of mainstream social platforms, it targets university students with one core goal — document campus life and meet classmates — and delivers a complete web application with guest browsing, registration and login, posting, likes and comments, follow-based socializing, and admin moderation.",
+  "1.1 项目背景": "1.1 Background",
+  "高校生活中，同学之间的兴趣交流往往受限于班级、社团的物理边界。一个校内社交平台可以让学生在统一身份体系（学号）下分享生活、发现同好。本项目以课程设计的形式，完整模拟这类平台的产品的核心链路。": "On campus, interest-based connections are often limited by classes and clubs. A campus platform lets students share life and find like-minded peers under a unified identity system (student ID). As a course project, this work simulates the complete product flow of such a platform.",
+  "1.2 设计目标": "1.2 Design Goals",
+  "功能完整：": "Complete features: ",
+  "覆盖题目要求的全部必做模块，并实现多项可选增强功能。": "Covers every required module plus several optional enhancements.",
+  "视觉出众：": "Distinctive visuals: ",
+  "借鉴日本《POPEYE》杂志的波普编辑风格，形成统一且高辨识度的设计语言。": "Inspired by the pop editorial style of Japan's POPEYE magazine, creating a consistent and instantly recognizable design language.",
+  "体验流畅：": "Smooth experience: ",
+  "布局清晰、交互即时反馈、响应式适配移动端。": "Clear layout, instant feedback, and responsive mobile adaptation.",
+  "零依赖部署：": "Zero-dependency deployment: ",
+  "纯前端实现，双击 HTML 即可运行，便于答辩演示。": "Pure front-end implementation — open the HTML file directly for a hassle-free demo.",
+  "需求分析": "Requirements Analysis",
+  "2.1 用户角色": "2.1 User Roles",
+  "普通游客": "Guest",
+  "浏览首页与公开动态，不可点赞、评论、关注；可引导注册登录。": "Can browse the homepage and public posts, but cannot like, comment or follow; prompted to sign up.",
+  "注册用户（学生）": "Registered Student",
+  "注册登录、发布图文动态、点赞评论关注收藏、编辑主页、打卡签到。": "Register and log in, publish text-and-image posts, like, comment, follow, bookmark, edit profile and check in daily.",
+  "系统管理员": "Administrator",
+  "进入管理后台，查看全部账号，执行封禁/解封、重置资料等操作。": "Access the admin console to review accounts, suspend or restore users, and reset profiles.",
+  "2.2 功能需求清单": "2.2 Feature Checklist",
+  "模块": "Module",
+  "必做需求": "Required Features",
+  "实现状态": "Status",
+  "首页浏览": "Homepage Browsing",
+  "Logo、导航、动态流、游客只读": "Logo, navigation, feed, read-only guest access",
+  "用户系统": "User System",
+  "学号注册校验、头像昵称简介标签、登录三项交互、个人主页、管理员管理": "Student ID validation, avatar/nickname/bio/tags, three login interactions, profile page, admin management",
+  "动态模块": "Post Module",
+  "图文发布、点赞评论删除、详情页、话题标签、可见范围": "Text-and-image publishing, likes, comments, deletion, detail page, topic tags, visibility",
+  "互动社交": "Social Interaction",
+  "访问他人主页、关注取关、粉丝关注数、双视图切换": "Visit profiles, follow/unfollow, follower counts, dual feed views",
+  "个性化": "Personalization",
+  "热门推荐、兴趣推荐、夜间模式、打卡、搜索、相册墙、访问量": "Trending, interest-based recommendations, dark mode, check-in, search, photo wall, profile views",
+  "设计思路": "Design Approach",
+  "视觉设计以日本潮流杂志《POPEYE》为参照，提炼其": "Visual design takes Japan's POPEYE magazine as a reference, distilling its ",
+  "波普撞色、圆润粗体、贴纸化标签、编辑式排版": "pop color contrasts, rounded bold type, sticker-like tags, and editorial layout",
+  "四大特征，并迁移到社交产品的界面语言中。": "four signature traits and translating them into a social product interface.",
+  "3.1 配色方案": "3.1 Color Palette",
+  "荧光绿 LOGO": "Neon green logo",
+  "樱花粉 底色": "Sakura pink base",
+  "玫红 强调": "Magenta accents",
+  "奶油黄 内容底": "Cream yellow content ground",
+  "墨黑 描边": "Ink black outlines",
+  "以荧光绿与樱花粉形成强记忆点，玫红承担所有强调与操作提示，奶油黄作为内容区底色降低视觉疲劳，墨黑描边统一勾勒所有卡片，形成\"贴纸拼贴\"般的杂志质感。": "Neon green and sakura pink create a memorable identity; magenta carries all emphasis and action cues; cream yellow softens the content area; ink black outlines unify every card into a sticker-collage magazine feel.",
+  "3.2 字体与布局": "3.2 Typography & Layout",
+  "展示字体：": "Display font: ",
+  "Dela Gothic One（圆润粗体）仅用于": "Dela Gothic One (rounded bold) is used only for ",
+  "等纯英文品牌 LOGO 与数字，传达 POP 张力；中文标题、昵称、日期等统一使用系统中文黑体栈（PingFang SC / 微软雅黑），避免日文字体渲染简体中文出现粗黑块与字形错位。": "pure-English brand logos and numerals to convey pop energy; Chinese headings, nicknames and dates use a system sans-serif stack (PingFang SC / Microsoft YaHei), avoiding the heavy blocks and glyph shifts caused by Japanese fonts rendering Simplified Chinese.",
+  "正文字体：": "Body font: ",
+  "DM Sans 搭配系统中文无衬线字体与彩色 Emoji 字体，信息密度高时依然清晰。": "DM Sans paired with a system Chinese sans-serif and color emoji font stays legible even at high information density.",
+  "布局：": "Layout: ",
+  "顶部粉色导航栏 + 巨型手绘 LOGO 首屏 + 主内容区（左动态流 / 右侧栏）+ 页脚；统一": "Pink top navbar + oversized hand-drawn logo hero + main area (feed left / sidebar right) + footer, unified by ",
+  "大圆角与硬边阴影。": "large rounded corners and hard-edged shadows.",
+  "\"设计不是把页面填满，而是让每一个元素都像杂志版面里经过编辑取舍的内容。\" —— 本项目设计原则": "\"Design is not about filling a page, but making every element feel deliberately edited like a magazine spread.\" — Our design principle",
+  "技术架构": "Technical Architecture",
+  "4.1 技术选型": "4.1 Technology Choices",
+  "系统采用": "The system uses a ",
+  "纯前端三层结构": "pure front-end three-layer structure",
+  "，不依赖后端与数据库服务，使用浏览器 localStorage 模拟数据持久化，满足课程\"HTML5 + CSS3 + JS\"的技术要求，同时保证零配置即可运行。": ", with no backend or database server. Browser localStorage simulates persistence, meeting the course's HTML5 + CSS3 + JS requirement while running with zero configuration.",
+  "页面结构": "Page Structure",
+  "视觉与响应式": "Visuals & Responsiveness",
+  "业务逻辑": "Business Logic",
+  "数据持久化": "Data Persistence",
+  "4.2 文件结构": "4.2 File Structure",
+  "首页（游客/用户动态流）": "Homepage (guest/user feed)",
+  "登录 / 注册": "Log in / Sign up",
+  "动态详情": "Post Detail",
+  "个人主页 / 他人主页": "My Profile / User Profile",
+  "本设计报告": "This Design Report",
+  "全局样式与主题": "Global Styles & Themes",
+  "数据层 + 工具 + 公共组件": "Data Layer + Utilities + Shared Components",
+  "页面逻辑": "Page Logic",
+  "4.3 核心机制": "4.3 Core Mechanisms",
+  "数据层：": "Data layer: ",
+  "封装所有增删改查 API，采用单例缓存 + localStorage 持久化，保证跨页面数据一致。": "Encapsulates all CRUD APIs with a singleton cache plus localStorage persistence for consistent cross-page data.",
+  "组件复用：": "Component reuse: ",
+  "统一的导航栏、页脚、头像、卡片、Toast、确认框渲染函数，各页面共享。": "Shared renderers for the navbar, footer, avatars, cards, toasts and confirm dialogs across all pages.",
+  "状态管理：": "State management: ",
+  "通过 session 记录当前登录用户，角色字段区分学生与管理员。": "A session records the signed-in user, while a role field distinguishes students from administrators.",
+  "功能模块详解": "Functional Modules in Detail",
+  "5.1 首页与游客浏览": "5.1 Homepage & Guest Browsing",
+  "首页包含巨型品牌 LOGO、导航栏、实时日期时钟信息卡、动态流与右侧三栏侧栏（热门推荐 / 可能感兴趣的人 / 热门话题）。": "The homepage includes an oversized brand logo, navbar, live date-and-clock info card, feed, and a three-block sidebar (Trending / People You May Like / Hot Topics).",
+  "可浏览全部公开动态，但互动按钮会引导登录；页面底部跑马灯实时滚动最新动态提示。": "can read all public posts, while interaction buttons prompt them to log in; a bottom ticker scrolls the latest updates in real time.",
+  "5.2 用户系统": "5.2 User System",
+  "注册：": "Registration: ",
+  "学号（6-12 位数字且唯一）、昵称、密码二次确认均带即时校验与异常提示；支持选择 emoji 头像、填写简介、勾选兴趣标签。": "Student ID (6–12 unique digits), nickname and password confirmation all have live validation and error messages; users can pick an emoji avatar, write a bio and select interest tags.",
+  "登录：": "Login: ",
+  "提供\"记住我\"（本地回填学号）、\"密码可见/隐藏\"切换、\"忘记密码\"（按学号重置为初始密码）完整交互。": "Includes Remember me (pre-fills the student ID), a show/hide password toggle, and Forgot password (resets to the initial password by student ID).",
+  "个人主页：": "Profile: ",
+  "展示动态数/粉丝/关注/访问量/最近活跃时间、兴趣标签、相册墙；支持编辑资料与打卡签到；可编辑、删除自己的历史动态。": "Shows post, follower, following and view counts, last active time, interest tags and a photo wall; supports profile editing, daily check-in, and editing or deleting your own posts.",
+  "管理后台：": "Admin console: ",
+  "仅管理员可进入，表格列出全部账号，支持封禁/解封与重置资料。": "Admin-only; lists all accounts in a table with suspend/restore and profile reset actions.",
+  "5.3 动态发布与浏览": "5.3 Publishing & Browsing Posts",
+  "发布页支持输入图文内容（500 字计数）、最多 3 张校园风格配图、话题标签多选、可见范围（公开 / 仅好友 / 仅自己）设置。": "The editor supports text and images (500-character counter), up to 3 campus-themed images, multiple topic tags, and visibility (Public / Friends only / Only me).",
+  "动态流支持点赞、评论（含表情快捷插入）、转发、收藏；": "The feed supports likes, comments (with quick emoji insertion), reposts and bookmarks; ",
+  "仅本人": "only the author",
+  "可见删除按钮。": "sees the delete button.",
+  "详情页展示全文、完整时间戳、点赞/收藏数、评论列表与评论删除。": "The detail page shows the full text, complete timestamp, like and bookmark counts, and a comment list with deletion.",
+  "5.4 互动与社交": "5.4 Interactions & Social",
+  "可访问他人主页浏览其公开动态，支持关注 / 取关，实时更新粉丝数。": "Visit classmates' profiles to read their public posts, follow or unfollow, with live follower counts.",
+  "首页可在\"全站动态\"与\"关注动态\"两种视图间切换；私信为界面级演示。": "Switch between All Posts and Following feeds on the homepage; direct messaging is an interface-level demo.",
+  "提供夜间模式主题切换，偏好随用户账号保存。": "A dark mode toggle saves the preference to the user account.",
+  "数据设计": "Data Design",
+  "系统使用 localStorage 存储一个 JSON 数据库，核心实体如下：": "The system stores a JSON database in localStorage with these core entities:",
+  "实体": "Entity",
+  "关键字段": "Key Fields",
+  "说明": "Description",
+  "User 用户": "User",
+  "角色区分学生/管理员，状态支持封禁": "Role separates students and admins; status supports suspension",
+  "Post 动态": "Post",
+  "可见范围控制隐私": "Visibility controls privacy",
+  "Comment 评论": "Comment",
+  "内嵌于动态": "Embedded in a post",
+  "Checkin 签到": "Checkin",
+  "每日去重": "One per day",
+  "Session 会话": "Session",
+  "独立键存储": "Stored under its own key",
+  "// 可见性判定逻辑（core.js）": "// Visibility check (core.js)",
+  "// 公开：所有人": "// Public: everyone",
+  "// 游客止步": "// Guests stop here",
+  "// 本人可见": "// Author only",
+  "// 好友可见": "// Friends only",
+  "// 其余仅自己": "// Everyone else: only self",
+  "创新特色": "Innovative Highlights",
+  "智能热门推荐": "Smart Trending",
+  "按点赞、评论、转发加权自动排序，互动越多排名越高，实时更新。": "Weighted ranking by likes, comments and reposts — more interaction, higher rank, updated live.",
+  "兴趣图谱推荐": "Interest-Graph Recommendations",
+  "依据用户兴趣标签匹配度与粉丝数，推荐\"可能感兴趣的人\"。": "Recommends people you may like based on tag overlap and follower counts.",
+  "夜间模式": "Dark Mode",
+  "基于 CSS 变量的一键主题切换，偏好持久化到账号。": "One-click theme switching driven by CSS variables, persisted per account.",
+  "每日打卡签到": "Daily Check-in",
+  "按日期去重的签到机制，配合访问量、活跃时间增强个性化。": "Date-deduplicated check-ins paired with view counts and active time for personalization.",
+  "全局搜索": "Global Search",
+  "跨用户、动态、话题的关键字检索，结果直接跳转。": "Keyword search across users, posts and topics with direct navigation to results.",
+  "相册墙与贴纸配图": "Photo Wall & Sticker Images",
+  "动态配图自动汇入个人相册墙；免外部图片依赖的渐变模拟图。": "Post images flow automatically into the profile photo wall; gradient placeholder art removes external image dependencies.",
+  "此外，题目中的可选项——话题标签、可见范围、动态编辑撤回、评论表情、收藏转发、私信界面、响应式布局等均已落地，形成完整度较高的产品雏形。": "Optional items from the brief — topic tags, visibility, post editing, comment emojis, bookmarks and reposts, messaging UI, responsive layout — are all implemented, forming a well-rounded prototype.",
+  "演示流程": "Demo Walkthrough",
+  "建议按以下脚本进行答辩演示，完整覆盖三类角色与核心链路：": "Follow this script to cover all three roles and the core user journey:",
+  "游客浏览：": "Guest browsing: ",
+  "打开首页，展示 Logo、动态流与侧栏；点击点赞按钮，观察引导登录提示，说明游客只读权限。": "Open the homepage to show the logo, feed and sidebar; click Like to demonstrate the login prompt and read-only guest permissions.",
+  "注册流程：": "Registration: ",
+  "进入注册页，演示学号格式校验、重复学号提示、头像/标签选择，完成注册并自动登录。": "Open the sign-up page, show student ID format and duplicate checks, avatar and tag selection, then complete registration and auto-login.",
+  "发布动态：": "Publishing: ",
+  "在发布页输入含": "On the editor page, enter text with ",
+  "#话题": "#topic",
+  "的内容，选择配图与可见范围，发布后返回首页看到动态出现在时间流顶部。": ", pick an image and visibility, publish, and return home to see it at the top of the feed.",
+  "互动操作：": "Interactions: ",
+  "对动态点赞、评论（插入表情）、收藏、转发；切换\"全站/关注\"视图。": "Like, comment (with an emoji), bookmark and repost a post; switch between All Posts and Following views.",
+  "社交关系：": "Social connections: ",
+  "访问林小满主页，点击关注，观察粉丝数变化；首页切换\"关注动态\"查看其动态。": "Visit Lin Xiaoman's profile, click Follow, watch the follower count change, then switch to the Following feed to see her posts.",
+  "个人中心：": "Personal center: ",
+  "进入我的主页，编辑资料、打卡签到、查看相册墙与访问量；切换夜间模式。": "Open My Profile, edit details, check in, view the photo wall and visit count, and toggle dark mode.",
+  "后台管理：": "Admin console: ",
+  "使用": "Sign in with ",
+  "登录，进入管理后台，演示封禁与重置资料。": "to open the admin console and demonstrate suspension and profile reset.",
+  "提示：普通演示账号 20230101 / 123456；管理员账号 admin / admin123。数据保存在浏览器中，可随时清空 localStorage 重置演示环境。": "Tip: demo student 20230101 / 123456; admin admin / admin123. Data lives in the browser — clear localStorage anytime to reset the demo.",
+  "总结与展望": "Conclusion & Outlook",
+  "本项目在 POPEYE 杂志风格的基础上，完成了一个功能完整、视觉统一、交互流畅的校园社交模拟平台。系统严格遵循 HTML5 + CSS3 + JavaScript 的技术要求，通过模块化的数据层与组件复用，实现了游客浏览、用户系统、动态互动、社交关系与多项个性化功能，并通过了覆盖注册登录、CRUD、权限、可见性、打卡与管理操作的功能测试。": "Building on the POPEYE magazine aesthetic, this project delivers a feature-complete, visually cohesive and responsive campus social simulator. Strictly following the HTML5 + CSS3 + JavaScript brief, a modular data layer and reusable components implement guest browsing, user accounts, post interactions, social relationships and personalization, verified by tests covering registration, login, CRUD, permissions, visibility, check-in and admin actions.",
+  "9.1 收获": "9.1 What We Learned",
+  "掌握前端三件套协同构建完整应用的工程方法": "Mastered building a complete application with HTML, CSS and JavaScript together",
+  "理解数据建模、状态管理与权限控制的客户端实现": "Understood client-side data modeling, state management and access control",
+  "实践了从视觉参考到设计语言提炼再到界面落地的设计流程": "Practiced the full design flow from visual reference to design language to implementation",
+  "9.2 后续展望": "9.2 Future Work",
+  "若进一步扩展，可引入后端服务与真实数据库实现多端数据同步，接入图片真实上传与消息实时推送，并补充群组、年度回顾等深度社交玩法。当前版本作为课程设计作品，已能完整呈现产品核心价值链。": "Future extensions could add a backend and real database for cross-device sync, real image uploads and real-time messaging, plus groups and annual recollections. As a course project, the current version already presents the complete core value chain.",
+  "👀 你现在以 <b>游客</b> 身份浏览，可以查看公开动态；登录后可点赞、评论、关注并发布动态。": "👀 You are browsing as a <b>guest</b>. Public posts are open to everyone; log in to like, comment, follow and post.",
+  "👀 你现在以 ": "👀 You are browsing as a ",
+  " 身份浏览，可以查看公开动态；登录后可点赞、评论、关注并发布动态。": ". Public posts are open to everyone; log in to like, comment, follow and post.",
 };
 
   var PHRASE_KEYS = Object.keys(PHRASES).sort(function (a, b) { return b.length - a.length; });
@@ -1478,7 +1816,7 @@ var PHRASES = {
       event.preventDefault();
       var word = document.getElementById('headerSearchInput').value.trim();
       if (!word) { toast(t('enterKeyword'), 'warn'); return; }
-      var target = 'index.html#search=' + encodeURIComponent(word);
+      var target = 'index.html' + (urlLang() ? '?lang=' + urlLang() : '') + '#search=' + encodeURIComponent(word);
       if (location.pathname.split('/').pop() === 'index.html' && location.hash === '#search=' + encodeURIComponent(word)) {
         window.dispatchEvent(new Event('hashchange'));
       } else location.href = target;
@@ -1494,6 +1832,19 @@ var PHRASES = {
       '<span class="footer-links"><a href="#">' + t('about') + '</a><a href="#">' + t('privacy') + '</a><a href="#">' + t('contact') + '</a></span>' +
       '<span>' + t('footerCopy') + '</span></div>';
   }
+
+  /* 无本地存储权限时，站内页面跳转自动延续 ?lang=，保证中英切换跨页有效 */
+  document.addEventListener('click', function (e) {
+    var ul = urlLang();
+    if (!ul) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || a.hasAttribute('download') || a.target === '_blank') return;
+    try {
+      var u = new URL(a.getAttribute('href'), location.href);
+      if (u.protocol !== location.protocol || u.host !== location.host || !/\.html$/i.test(u.pathname)) return;
+      if (u.searchParams.get('lang') !== ul) { u.searchParams.set('lang', ul); a.setAttribute('href', u.toString()); }
+    } catch (err) {}
+  }, true);
 
   /* ---------- 导出 ---------- */
   global.CW = {

@@ -16,7 +16,7 @@
     if (comment) href += '#comment-' + encodeURIComponent(comment.id);
     return '<a class="inbox-row" data-notice="' + esc(item.id) + '" href="' + href + '">' +
       CW.avatarHTML(sender, 42) + '<div><strong>' + esc(sender.nickname) + '</strong> ' + labels[item.kind] +
-      '<p>' + esc((text || '').slice(0, 90)) + '</p></div><small>' + CW.fmtTime(item.time) +
+      '<p>' + esc(CW.trunc(text || '', 90)) + '</p></div><small>' + CW.fmtTime(item.time) +
       (item.read ? '' : ' <b class="unread">未读</b>') + '</small></a>';
   }
 
@@ -33,7 +33,7 @@
       if (!peer) return;
       html += '<a class="inbox-row" href="chat.html?id=' + encodeURIComponent(id) + '">' +
         CW.avatarHTML(peer, 42) + '<div><strong>' + esc(peer.nickname) + '</strong><p>' +
-        (info.last.from === me.id ? '我：' : '') + esc(info.last.text.slice(0, 60)) +
+        (info.last.from === me.id ? '我：' : '') + esc(CW.trunc(info.last.text, 60)) +
         '</p></div><small>' + CW.fmtTime(info.last.time) +
         (info.unread ? ' <b class="unread">' + info.unread + '</b>' : '') + '</small></a>';
     });

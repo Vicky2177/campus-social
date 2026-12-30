@@ -32,7 +32,7 @@
     CW.qs('#statPosts').textContent = CW.visiblePosts(me).filter(function (p) { return CW.now() - p.time < 86400000; }).length;
     var lines = CW.visiblePosts(me).slice(0, 5).map(function (p) {
       var author = CW.getUser(p.authorId);
-      return '<span>🔔 <b>' + esc(author ? author.nickname : '同学') + '</b> 发布了新动态：' + esc(p.content.slice(0, 20)) + '…</span>';
+      return '<span>🔔 <b>' + esc(author ? author.nickname : '同学') + '</b> 发布了新动态：' + esc(CW.trunc(p.content, 20)) + '</span>';
     });
     CW.qs('#tickerTrack').innerHTML = lines.join('') + lines.join('');
   }
@@ -207,12 +207,12 @@
   function renderSide() {
     var hot = CW.hotPosts(5);
     CW.qs('#hotList').innerHTML = hot.map(function (p, i) {
-      return '<div class="hot-item" data-goto="' + p.id + '"><span class="hot-rank">' + (i + 1) + '</span><div><div class="hot-title">' + esc(p.content.slice(0, 26)) + (p.content.length > 26 ? '…' : '') + '</div><div class="hot-num">❤️ ' + p.likes.length + ' · 💬 ' + p.comments.length + '</div></div></div>';
+      return '<div class="hot-item" data-goto="' + p.id + '"><span class="hot-rank">' + (i + 1) + '</span><div><div class="hot-title">' + esc(CW.trunc(p.content, 26)) + '</div><div class="hot-num">❤️ ' + p.likes.length + ' · 💬 ' + p.comments.length + '</div></div></div>';
     }).join('');
     var recs = CW.recommendUsers(me, 4);
     CW.qs('#recommendList').innerHTML = recs.map(function (u) {
       return '<div class="hot-item" style="cursor:default">' + CW.avatarHTML(u, 40) +
-        '<div style="flex:1"><div class="hot-title"><a href="user.html?id=' + u.id + '">' + esc(u.nickname) + '</a></div><div class="hot-num">' + esc(u.bio.slice(0, 18)) + (u.bio.length > 18 ? '…' : '') + '</div></div>' +
+        '<div style="flex:1"><div class="hot-title"><a href="user.html?id=' + u.id + '">' + esc(u.nickname) + '</a></div><div class="hot-num">' + esc(CW.trunc(u.bio, 18)) + '</div></div>' +
         '<button class="btn btn-sm ' + (me && CW.isFollowing(me.id, u.id) ? 'btn-ghost' : 'btn-primary') + '" data-follow="' + u.id + '">' + (me && CW.isFollowing(me.id, u.id) ? '已关注' : '+关注') + '</button></div>';
     }).join('');
     var topics = Object.create(null);
@@ -271,7 +271,7 @@
       var author = CW.getUser(p.authorId);
       return '<a class="search-post" href="detail.html?id=' + encodeURIComponent(p.id) + '">' +
         '<div><b>' + esc(author ? author.nickname : '同学') + '</b>　' +
-        esc(p.content.slice(0, 90)) + (p.content.length > 90 ? '…' : '') + '</div>' +
+        esc(CW.trunc(p.content, 90)) + '</div>' +
         '<small>' + CW.fmtTime(p.time) + ' · ' +
         CW.postTopics(p).map(function (t) { return '#' + esc(t); }).join(' ') + '</small></a>';
     }).join('') || '<p class="search-empty">没有匹配的公开动态</p>';

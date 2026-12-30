@@ -1,9 +1,16 @@
 (function (CW) {
   'use strict';
   CW.postText = function (content) {
-    return content.split(/(#[^\s#]+)/g).map(function (part, index) {
-      return index % 2 ? '<a class="topic" href="' + CW.topicUrl(part.slice(1)) + '">' + CW.esc(part) + '</a>' : CW.esc(part);
+    return String(content == null ? '' : content).split(/(#[^\s#]+)/g).map(function (part, index) {
+      return index % 2
+        ? '<a class="topic" href="' + CW.topicUrl(part.slice(1)) + '">' + CW.esc(part) + '</a>'
+        : CW.esc(CW.tr(part));
     }).join('');
+  };
+  /* 先翻译后截断，避免摘要/通知中只替换短词而留下半中半英 */
+  CW.trunc = function (str, n) {
+    var s = CW.tr(String(str == null ? '' : str));
+    return s.length > n ? s.slice(0, n) + '…' : s;
   };
 
   CW.postInfo = function (post) {
